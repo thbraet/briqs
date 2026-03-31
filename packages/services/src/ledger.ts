@@ -178,6 +178,7 @@ async function computeReceivedBalance(
       groupId,
       recipientId: userId,
       type: { in: ['give', 'praise'] },
+      amount: { gt: 0 }, // Only credit entries (debit entries also carry recipientId as metadata)
     },
     _sum: { amount: true },
   });
