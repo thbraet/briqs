@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 01-foundation/01-02-PLAN.md
-last_updated: "2026-03-31T16:54:04.838Z"
+status: verifying
+stopped_at: Completed 01-foundation/01-03-PLAN.md
+last_updated: "2026-03-31T17:07:13.111Z"
 last_activity: 2026-03-31
 progress:
   total_phases: 5
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-03-31)
 
 Phase: 01 (foundation) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-03-31
 
 Progress: [░░░░░░░░░░] 0%
@@ -54,6 +54,7 @@ Progress: [░░░░░░░░░░] 0%
 *Updated after each plan completion*
 | Phase 01-foundation P01 | 35 | 2 tasks | 22 files |
 | Phase 01-foundation P02 | 12 | 2 tasks | 13 files |
+| Phase 01-foundation P03 | 9 | 3 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,9 @@ Recent decisions affecting current work:
 - [Phase 01-foundation]: Economy invariant includes convert_in on left side: totalAllocated + totalConvertIn = totalGiven + totalExpired + remaining
 - [Phase 01-foundation]: Give entries store recipientId on both debit and credit halves; balance queries must filter amount<0 or amount>0 to distinguish sides
 - [Phase 01-foundation]: Economy invariant test moved to @briqs/services to avoid circular workspace dependency (db→services→db)
+- [Phase 01-foundation]: node-cron v4 API: named import for ScheduledTask type, no 'scheduled' option in TaskOptions (tasks start immediately)
+- [Phase 01-foundation]: tsconfig.json must exclude test files + vitest.config.ts must set include/exclude to prevent dist/ compiled test files from polluting vitest runs
+- [Phase 01-foundation]: Turborepo 2.x: turbo.json 'pipeline' field renamed to 'tasks'
 
 ### Research Flags (action required before phase planning)
 
@@ -95,6 +99,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-31T16:54:04.835Z
-Stopped at: Completed 01-foundation/01-02-PLAN.md
+Last session: 2026-03-31T17:07:13.107Z
+Stopped at: Completed 01-foundation/01-03-PLAN.md
 Resume file: None

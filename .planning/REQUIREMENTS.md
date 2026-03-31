@@ -43,7 +43,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **ECON-04**: Received balance never expires and is private to the owner
 - [ ] **ECON-05**: User can convert received briqs to giveable briqs at 1:1 rate via `/convert [number]`
 - [x] **ECON-06**: Conversion does not increase total supply — it redistributes existing briqs
-- [ ] **ECON-07**: Daily allocation reset runs automatically (cron/scheduler)
+- [x] **ECON-07**: Daily allocation reset runs automatically (cron/scheduler)
 
 ### Status & Help
 
@@ -158,7 +158,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ECON-03 | Phase 1 | Complete |
 | ECON-04 | Phase 1 | Complete |
 | ECON-06 | Phase 1 | Complete |
-| ECON-07 | Phase 1 | Pending |
+| ECON-07 | Phase 1 | Complete |
 | MGRP-01 | Phase 1 | Complete |
 | MGRP-02 | Phase 1 | Complete |
 | MGRP-03 | Phase 1 | Complete |
