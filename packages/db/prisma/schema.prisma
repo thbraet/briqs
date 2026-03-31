@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Organisation {
+  id        String   @id @default(cuid())
+  name      String
+  tenantId  String   @unique // Azure AD tenant ID
+  createdAt DateTime @default(now())
+  groups    Group[]
+
+  @@map("organisations")
+}
+
+model Group {
+  id              String   @id @default(cuid())
+  orgId           String
+  name            String
+  timezone        String // IANA e.g. "Europe/Amsterdam" (per D-01, D-02)
+  dailyAllocation Int      @default(5) // X briqs per day per member (per D-07: configurable per-group)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  org           Organisation      @relation(fields: [orgId], references: [id])
+  memberships   GroupMembership[]
+  ledgerEntries LedgerEntry[]
+
+  @@map("groups")
+}
+
+model User {
+  id          String   @id // Teams user ID (AAD object ID) — not auto-generated
+  displayName String
+  email       String?  @unique
+  createdAt   DateTime @default(now())
+
+  memberships      GroupMembership[]
+  actorEntries     LedgerEntry[]     @relation("actor")
+  recipientEntries LedgerEntry[]     @relation("recipient")
+
+  @@map("users")
+}
+
+model GroupMembership {
+  id       String   @id @default(cuid())
+  userId   String
+  groupId  String
+  joinedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id])
+  group Group @relation(fields: [groupId], references: [id])
+
+  @@unique([userId, groupId])
+  @@map("group_memberships")
+}
+
+model LedgerEntry {
+  id             String    @id @default(cuid())
+  idempotencyKey String    @unique // FOUND-03: prevents duplicate awards
+  type           EntryType
+  amount         Int // positive = credit, negative = debit
+  groupId        String
+  actorId        String // Teams user ID of sender (or "system" for allocation/expiry)
+  recipientId    String? // null for allocation/expiry entries
+  reason         String?
+  sourceCommand  String? // "/give", "/praise", "/convert", "daily-reset"
+  createdAt      DateTime  @default(now())
+
+  group     Group  @relation(fields: [groupId], references: [id])
+  actor     User   @relation("actor", fields: [actorId], references: [id])
+  recipient User?  @relation("recipient", fields: [recipientId], references: [id])
+
+  @@index([groupId, actorId, type])
+  @@index([groupId, recipientId, type])
+  @@index([groupId, createdAt])
+  @@map("ledger_entries")
+}
+
+enum EntryType {
+  allocation
+  give
+  praise
+  expiry
+  convert_out // debit received balance
+  convert_in // credit giveable balance
+  reversal
+}
