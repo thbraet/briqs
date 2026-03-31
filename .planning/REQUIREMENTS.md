@@ -12,7 +12,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **FOUND-01**: Platform uses Teams AI SDK v2 (`@microsoft/teams.apps`) as the bot framework — not the deprecated Bot Framework SDK
 - [x] **FOUND-02**: Briq economy is modelled as an immutable ledger (not mutable balance fields) to ensure audit trail and prevent supply inflation
 - [x] **FOUND-03**: All currency-mutating operations use idempotency keys to prevent duplicate awards from Teams' retry behaviour
-- [ ] **FOUND-04**: Database schema enforces that total briqs in circulation = (X × number of active users × days active) at all times
+- [x] **FOUND-04**: Database schema enforces that total briqs in circulation = (X × number of active users × days active) at all times
 
 ### Giving
 
@@ -37,12 +37,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Economy
 
-- [ ] **ECON-01**: Every user receives X briqs per day to give (X is a configurable platform parameter)
-- [ ] **ECON-02**: Unused daily giveable briqs expire at end of day — no rollover
-- [ ] **ECON-03**: Received balance starts at zero when user joins and accumulates over time
-- [ ] **ECON-04**: Received balance never expires and is private to the owner
+- [x] **ECON-01**: Every user receives X briqs per day to give (X is a configurable platform parameter)
+- [x] **ECON-02**: Unused daily giveable briqs expire at end of day — no rollover
+- [x] **ECON-03**: Received balance starts at zero when user joins and accumulates over time
+- [x] **ECON-04**: Received balance never expires and is private to the owner
 - [ ] **ECON-05**: User can convert received briqs to giveable briqs at 1:1 rate via `/convert [number]`
-- [ ] **ECON-06**: Conversion does not increase total supply — it redistributes existing briqs
+- [x] **ECON-06**: Conversion does not increase total supply — it redistributes existing briqs
 - [ ] **ECON-07**: Daily allocation reset runs automatically (cron/scheduler)
 
 ### Status & Help
@@ -152,12 +152,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FOUND-01 | Phase 1 | Complete |
 | FOUND-02 | Phase 1 | Complete |
 | FOUND-03 | Phase 1 | Complete |
-| FOUND-04 | Phase 1 | Pending |
-| ECON-01 | Phase 1 | Pending |
-| ECON-02 | Phase 1 | Pending |
-| ECON-03 | Phase 1 | Pending |
-| ECON-04 | Phase 1 | Pending |
-| ECON-06 | Phase 1 | Pending |
+| FOUND-04 | Phase 1 | Complete |
+| ECON-01 | Phase 1 | Complete |
+| ECON-02 | Phase 1 | Complete |
+| ECON-03 | Phase 1 | Complete |
+| ECON-04 | Phase 1 | Complete |
+| ECON-06 | Phase 1 | Complete |
 | ECON-07 | Phase 1 | Pending |
 | MGRP-01 | Phase 1 | Complete |
 | MGRP-02 | Phase 1 | Complete |
