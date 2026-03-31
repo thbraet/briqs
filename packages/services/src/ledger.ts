@@ -58,8 +58,8 @@ export async function recordGive(
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
-  } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+  } catch (e: unknown) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && (e as Prisma.PrismaClientKnownRequestError).code === 'P2002') {
       // Duplicate idempotency key — Teams retry, silently return null
       return null;
     }
@@ -95,8 +95,8 @@ export async function recordAllocation(groupId: string, date: Date): Promise<voi
           sourceCommand: 'daily-reset',
         },
       });
-    } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+    } catch (e: unknown) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && (e as Prisma.PrismaClientKnownRequestError).code === 'P2002') {
         // Already allocated for this date — silently skip
         continue;
       }
@@ -219,8 +219,8 @@ export async function recordExpiry(groupId: string, date: Date): Promise<void> {
           sourceCommand: 'daily-reset',
         },
       });
-    } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+    } catch (e: unknown) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && (e as Prisma.PrismaClientKnownRequestError).code === 'P2002') {
         // Already expired for this date — silently skip
         continue;
       }
@@ -279,8 +279,8 @@ export async function recordConversion(
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
-  } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+  } catch (e: unknown) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && (e as Prisma.PrismaClientKnownRequestError).code === 'P2002') {
       // Duplicate idempotency key — silently return null
       return null;
     }

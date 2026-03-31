@@ -1,8 +1,8 @@
-import cron from 'node-cron';
+import cron, { type ScheduledTask } from 'node-cron';
 import { runDailyReset } from '@briqs/services';
 
 // Map of active cron tasks keyed by groupId
-const tasks = new Map<string, cron.ScheduledTask>();
+const tasks = new Map<string, ScheduledTask>();
 
 /**
  * Schedule a daily reset cron job for a single group.
@@ -27,7 +27,6 @@ export function scheduleGroupReset(group: { id: string; timezone: string }): voi
     },
     {
       timezone: group.timezone,
-      scheduled: true,
     },
   );
 
