@@ -30,7 +30,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Submitting the same activity ID twice results in exactly one ledger entry — duplicate requests from Teams retries are silently discarded
   4. The economy invariant test passes: total briqs in circulation equals (X × active users × days active) at all times, and this test runs automatically on every commit
   5. Daily allocation reset fires on schedule and correctly expires unused giveable briqs without touching received balances
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Monorepo scaffold with pnpm workspaces, Turborepo, Prisma schema, and initial DB migration
+- [ ] 01-02-PLAN.md — Economy service layer TDD: ledger operations, balance queries, daily reset, and economy invariant
+- [ ] 01-03-PLAN.md — Teams SDK v2 bot adapter, per-group timezone scheduler, and full phase verification
 
 ### Phase 2: Core Bot Commands
 **Goal**: Users can give appreciation, check their balance, convert received briqs, and get help — entirely within Teams — and the first-briq-received moment is warm and reliable
@@ -88,7 +93,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/TBD | Not started | - |
+| 1. Foundation | 0/3 | Planning complete | - |
 | 2. Core Bot Commands | 0/TBD | Not started | - |
 | 3. Public Appreciation | 0/TBD | Not started | - |
 | 4. Web Application | 0/TBD | Not started | - |
