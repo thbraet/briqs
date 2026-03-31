@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Foundation
 
-- [ ] **FOUND-01**: Platform uses Teams AI SDK v2 (`@microsoft/teams.apps`) as the bot framework — not the deprecated Bot Framework SDK
-- [ ] **FOUND-02**: Briq economy is modelled as an immutable ledger (not mutable balance fields) to ensure audit trail and prevent supply inflation
-- [ ] **FOUND-03**: All currency-mutating operations use idempotency keys to prevent duplicate awards from Teams' retry behaviour
+- [x] **FOUND-01**: Platform uses Teams AI SDK v2 (`@microsoft/teams.apps`) as the bot framework — not the deprecated Bot Framework SDK
+- [x] **FOUND-02**: Briq economy is modelled as an immutable ledger (not mutable balance fields) to ensure audit trail and prevent supply inflation
+- [x] **FOUND-03**: All currency-mutating operations use idempotency keys to prevent duplicate awards from Teams' retry behaviour
 - [ ] **FOUND-04**: Database schema enforces that total briqs in circulation = (X × number of active users × days active) at all times
 
 ### Giving
@@ -91,9 +91,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Multi-Group
 
-- [ ] **MGRP-01**: Users can belong to multiple groups across different organisations
-- [ ] **MGRP-02**: Each group has its own briq pool (group-scoped balances)
-- [ ] **MGRP-03**: Admin can create unlimited subgroups within an organisation
+- [x] **MGRP-01**: Users can belong to multiple groups across different organisations
+- [x] **MGRP-02**: Each group has its own briq pool (group-scoped balances)
+- [x] **MGRP-03**: Admin can create unlimited subgroups within an organisation
 
 ### Custom Emoji
 
@@ -149,9 +149,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | Phase 1 | Pending |
-| FOUND-02 | Phase 1 | Pending |
-| FOUND-03 | Phase 1 | Pending |
+| FOUND-01 | Phase 1 | Complete |
+| FOUND-02 | Phase 1 | Complete |
+| FOUND-03 | Phase 1 | Complete |
 | FOUND-04 | Phase 1 | Pending |
 | ECON-01 | Phase 1 | Pending |
 | ECON-02 | Phase 1 | Pending |
@@ -159,9 +159,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ECON-04 | Phase 1 | Pending |
 | ECON-06 | Phase 1 | Pending |
 | ECON-07 | Phase 1 | Pending |
-| MGRP-01 | Phase 1 | Pending |
-| MGRP-02 | Phase 1 | Pending |
-| MGRP-03 | Phase 1 | Pending |
+| MGRP-01 | Phase 1 | Complete |
+| MGRP-02 | Phase 1 | Complete |
+| MGRP-03 | Phase 1 | Complete |
 | GIVE-01 | Phase 2 | Pending |
 | GIVE-02 | Phase 2 | Pending |
 | GIVE-03 | Phase 2 | Pending |
