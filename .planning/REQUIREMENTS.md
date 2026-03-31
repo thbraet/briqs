@@ -149,73 +149,75 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | Pending | Pending |
-| FOUND-02 | Pending | Pending |
-| FOUND-03 | Pending | Pending |
-| FOUND-04 | Pending | Pending |
-| GIVE-01 | Pending | Pending |
-| GIVE-02 | Pending | Pending |
-| GIVE-03 | Pending | Pending |
-| GIVE-04 | Pending | Pending |
-| GIVE-05 | Pending | Pending |
-| GIVE-06 | Pending | Pending |
-| GIVE-07 | Pending | Pending |
-| PRSE-01 | Pending | Pending |
-| PRSE-02 | Pending | Pending |
-| PRSE-03 | Pending | Pending |
-| PRSE-04 | Pending | Pending |
-| PRSE-05 | Pending | Pending |
-| PRSE-06 | Pending | Pending |
-| PRSE-07 | Pending | Pending |
-| PRSE-08 | Pending | Pending |
-| ECON-01 | Pending | Pending |
-| ECON-02 | Pending | Pending |
-| ECON-03 | Pending | Pending |
-| ECON-04 | Pending | Pending |
-| ECON-05 | Pending | Pending |
-| ECON-06 | Pending | Pending |
-| ECON-07 | Pending | Pending |
-| INFO-01 | Pending | Pending |
-| INFO-02 | Pending | Pending |
-| INFO-03 | Pending | Pending |
-| INFO-04 | Pending | Pending |
-| COMM-01 | Pending | Pending |
-| COMM-02 | Pending | Pending |
-| COMM-03 | Pending | Pending |
-| COMM-04 | Pending | Pending |
-| COMM-05 | Pending | Pending |
-| ONBD-01 | Pending | Pending |
-| ONBD-02 | Pending | Pending |
-| ONBD-03 | Pending | Pending |
-| ONBD-04 | Pending | Pending |
-| ONBD-05 | Pending | Pending |
-| ONBD-06 | Pending | Pending |
-| ADMN-01 | Pending | Pending |
-| ADMN-02 | Pending | Pending |
-| ADMN-03 | Pending | Pending |
-| ADMN-04 | Pending | Pending |
-| ADMN-05 | Pending | Pending |
-| ADMN-06 | Pending | Pending |
-| ADMN-07 | Pending | Pending |
-| ADMN-08 | Pending | Pending |
-| ADMN-09 | Pending | Pending |
-| DASH-01 | Pending | Pending |
-| DASH-02 | Pending | Pending |
-| DASH-03 | Pending | Pending |
-| DASH-04 | Pending | Pending |
-| DASH-05 | Pending | Pending |
-| MGRP-01 | Pending | Pending |
-| MGRP-02 | Pending | Pending |
-| MGRP-03 | Pending | Pending |
-| EMJI-01 | Pending | Pending |
-| EMJI-02 | Pending | Pending |
-| EMJI-03 | Pending | Pending |
+| FOUND-01 | Phase 1 | Pending |
+| FOUND-02 | Phase 1 | Pending |
+| FOUND-03 | Phase 1 | Pending |
+| FOUND-04 | Phase 1 | Pending |
+| ECON-01 | Phase 1 | Pending |
+| ECON-02 | Phase 1 | Pending |
+| ECON-03 | Phase 1 | Pending |
+| ECON-04 | Phase 1 | Pending |
+| ECON-06 | Phase 1 | Pending |
+| ECON-07 | Phase 1 | Pending |
+| MGRP-01 | Phase 1 | Pending |
+| MGRP-02 | Phase 1 | Pending |
+| MGRP-03 | Phase 1 | Pending |
+| GIVE-01 | Phase 2 | Pending |
+| GIVE-02 | Phase 2 | Pending |
+| GIVE-03 | Phase 2 | Pending |
+| GIVE-04 | Phase 2 | Pending |
+| GIVE-05 | Phase 2 | Pending |
+| GIVE-06 | Phase 2 | Pending |
+| GIVE-07 | Phase 2 | Pending |
+| ECON-05 | Phase 2 | Pending |
+| INFO-01 | Phase 2 | Pending |
+| INFO-02 | Phase 2 | Pending |
+| INFO-03 | Phase 2 | Pending |
+| INFO-04 | Phase 2 | Pending |
+| ONBD-01 | Phase 2 | Pending |
+| ONBD-02 | Phase 2 | Pending |
+| ONBD-03 | Phase 2 | Pending |
+| ONBD-04 | Phase 2 | Pending |
+| ONBD-05 | Phase 2 | Pending |
+| ONBD-06 | Phase 2 | Pending |
+| PRSE-01 | Phase 3 | Pending |
+| PRSE-02 | Phase 3 | Pending |
+| PRSE-03 | Phase 3 | Pending |
+| PRSE-04 | Phase 3 | Pending |
+| PRSE-05 | Phase 3 | Pending |
+| PRSE-06 | Phase 3 | Pending |
+| PRSE-07 | Phase 3 | Pending |
+| PRSE-08 | Phase 3 | Pending |
+| COMM-01 | Phase 3 | Pending |
+| COMM-02 | Phase 3 | Pending |
+| COMM-03 | Phase 3 | Pending |
+| COMM-04 | Phase 3 | Pending |
+| COMM-05 | Phase 3 | Pending |
+| EMJI-01 | Phase 3 | Pending |
+| EMJI-02 | Phase 3 | Pending |
+| EMJI-03 | Phase 3 | Pending |
+| ADMN-01 | Phase 4 | Pending |
+| ADMN-02 | Phase 4 | Pending |
+| ADMN-03 | Phase 4 | Pending |
+| ADMN-04 | Phase 4 | Pending |
+| ADMN-05 | Phase 4 | Pending |
+| ADMN-06 | Phase 4 | Pending |
+| ADMN-07 | Phase 4 | Pending |
+| ADMN-08 | Phase 4 | Pending |
+| ADMN-09 | Phase 4 | Pending |
+| DASH-01 | Phase 4 | Pending |
+| DASH-02 | Phase 4 | Pending |
+| DASH-03 | Phase 4 | Pending |
+| DASH-04 | Phase 4 | Pending |
+| DASH-05 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 57 total
-- Mapped to phases: 0
-- Unmapped: 57 ⚠️
+- Mapped to phases: 57
+- Unmapped: 0
+
+**Phase 5 note:** Phase 5 (Pilot Hardening) is a delivery validation phase with cross-cutting success criteria. It does not own discrete new feature requirements — it ensures all prior requirements are production-ready under enterprise deployment conditions.
 
 ---
 *Requirements defined: 2026-03-31*
-*Last updated: 2026-03-31 after initial definition*
+*Last updated: 2026-03-31 after roadmap creation — all 57 v1 requirements mapped*
