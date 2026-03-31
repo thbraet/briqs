@@ -12,22 +12,21 @@ Giving appreciation must be frictionless and spontaneous — if someone deserves
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] Daily briq allocation system (X briqs per day per user, expires daily, no rollover) — Validated in Phase 01: Foundation
+- [x] Received balance tracking (accumulates, never expires, private to owner) — Validated in Phase 01: Foundation
+- [x] Conversion mechanic (received → giveable at 1:1 rate, no supply inflation) — Validated in Phase 01: Foundation
+- [x] Multi-group support (users can belong to multiple groups, balance selection when giving across shared groups) — Validated in Phase 01: Foundation (data model)
 
 ### Active
 
 - [ ] Teams bot with /give command for private appreciation (variable briq amounts, reason message, immediate recipient notification)
 - [ ] Teams bot with /praise command for public group appreciation (emoji reactions give 1 briq each, praise settlement summary)
-- [ ] Daily briq allocation system (X briqs per day per user, expires daily, no rollover)
-- [ ] Received balance tracking (accumulates, never expires, private to owner)
-- [ ] Conversion mechanic (received → giveable at 1:1 rate, no supply inflation)
 - [ ] /status command showing own balance and remaining daily allocation
 - [ ] /convert command to convert received briqs to giveable
 - [ ] /help command listing available commands
 - [ ] Daily anonymous community summary posted to dedicated channel (total briqs, anonymised reasons, minimum threshold)
 - [ ] Web app: admin panel for group creation, user management, channel configuration, summary timing
 - [ ] Web app: personal statistics dashboard (own history of giving, receiving, balance per group)
-- [ ] Multi-group support (users can belong to multiple groups, balance selection when giving across shared groups)
 - [ ] Onboarding flow: welcome message, guided first /give, first-briq-received moment with delayed second nudge
 - [ ] Store threshold notification when balance crosses item cost (max once/day) — even though store is deferred, the notification infrastructure should be ready
 - [ ] Custom briq emoji per group (Teams supports this)
@@ -74,7 +73,7 @@ Giving appreciation must be frictionless and spontaneous — if someone deserves
 | Teams first (not Slack or WhatsApp) | Corporate teams are the initial target; Teams has good bot framework support | — Pending |
 | Defer briq store to v2 | Core value is in giving, not redeeming; reduces v1 complexity significantly | — Pending |
 | Web app included in v1 | Admins need a config surface; users need to see own stats; chat-only is too limited | — Pending |
-| No tech stack preference | Let research determine optimal stack for Teams bot + web app | — Pending |
+| No tech stack preference | Let research determine optimal stack for Teams bot + web app | Decided: Node 22 + TypeScript + Teams SDK v2 + Prisma 7 + PostgreSQL |
 | Variable briq amounts at launch | Monitor whether fixed-at-1 would reduce wrong incentives; decide based on pilot data | — Pending |
 
 ## Evolution
@@ -95,4 +94,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-31 after initialization*
+*Last updated: 2026-03-31 after Phase 01: Foundation complete — monorepo scaffold, Prisma schema, economy service (31 tests), Teams bot entry point, daily reset scheduler*
