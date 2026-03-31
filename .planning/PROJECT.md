@@ -2,11 +2,11 @@
 
 ## What This Is
 
-Briq is an appreciation platform that integrates into Microsoft Teams (v1) and later Slack and WhatsApp, allowing people within a community to give each other small tokens of appreciation called briqs. A companion web app handles administration, personal statistics, and gift redemption. The platform is non-profit: all costs are billed to clients at cost price.
+Briq is an appreciation platform that integrates into Microsoft Teams (v1) and allows people within a community to give each other small tokens of appreciation called briqs. A companion web application provides group administration and personal statistics. The platform redefines social status by making acts of kindness measurable and visible — without enabling comparison between individuals.
 
 ## Core Value
 
-Giving appreciation must be frictionless, spontaneous, and genuinely warm — if `/give` and `/praise` don't feel effortless and meaningful inside Teams, nothing else matters.
+Giving appreciation must be frictionless and spontaneous — if someone deserves a thank you, it should take one command and feel genuinely warm.
 
 ## Requirements
 
@@ -16,64 +16,66 @@ Giving appreciation must be frictionless, spontaneous, and genuinely warm — if
 
 ### Active
 
-- [ ] Users can give briqs to each other via `/give` command in Teams
-- [ ] Users can start public praise via `/praise` command; others join by reacting with the briq emoji
-- [ ] Each user receives a daily allocation of giveable briqs that expires at end of day
-- [ ] Users receive private notifications when they get briqs (with sender name and reason)
-- [ ] Users can check their balance and remaining allocation via `/status`
-- [ ] Users can convert received briqs to giveable briqs at 1:1 via `/convert`
-- [ ] Daily anonymous community summary is posted to a dedicated channel
-- [ ] Web app: users can view their own statistics (balance, give/receive history, redemption history)
-- [ ] Web app: users can browse group's briq store and redeem briqs for gifts
-- [ ] Web app: group admins can create groups, add users, configure store, set gift budget, set daily summary time
-- [ ] Onboarding: welcome message, guided first give, first-briq-received moment with delayed second nudge
-- [ ] Store threshold nudge when user can afford new items (max once per day)
-- [ ] Admin onboarding completable in under 10 minutes
-- [ ] Manual gift fulfillment (admin notified of redemptions) — automated fulfillment deferred
+- [ ] Teams bot with /give command for private appreciation (variable briq amounts, reason message, immediate recipient notification)
+- [ ] Teams bot with /praise command for public group appreciation (emoji reactions give 1 briq each, praise settlement summary)
+- [ ] Daily briq allocation system (X briqs per day per user, expires daily, no rollover)
+- [ ] Received balance tracking (accumulates, never expires, private to owner)
+- [ ] Conversion mechanic (received → giveable at 1:1 rate, no supply inflation)
+- [ ] /status command showing own balance and remaining daily allocation
+- [ ] /convert command to convert received briqs to giveable
+- [ ] /help command listing available commands
+- [ ] Daily anonymous community summary posted to dedicated channel (total briqs, anonymised reasons, minimum threshold)
+- [ ] Web app: admin panel for group creation, user management, channel configuration, summary timing
+- [ ] Web app: personal statistics dashboard (own history of giving, receiving, balance per group)
+- [ ] Multi-group support (users can belong to multiple groups, balance selection when giving across shared groups)
+- [ ] Onboarding flow: welcome message, guided first /give, first-briq-received moment with delayed second nudge
+- [ ] Store threshold notification when balance crosses item cost (max once/day) — even though store is deferred, the notification infrastructure should be ready
+- [ ] Custom briq emoji per group (Teams supports this)
 
 ### Out of Scope
 
-- Slack integration — deferred to v2
-- WhatsApp integration — deferred to v2 (API limitations require investigation)
-- Native mobile app — web app is responsive, works on mobile via browser
-- Leaderboards, rankings, or any public comparison between users — core principle
+- Slack integration — deferred to v2 (Teams is the launch platform)
+- WhatsApp integration — deferred, requires API feasibility investigation
+- Briq store and gift redemption — deferred to v2 (core value is in giving, not redeeming)
+- Store fulfilment/webshop backend — deferred with store
+- Leaderboards, rankings, or any public user comparison — against core values, will never be built
 - Anonymous giving — sender is always visible to recipient
-- Structured feedback forms or performance review features — not a performance tool
-- Cash or cash-equivalent redemption items — against platform values
-- External company advertising in the store — never
-- Support for non-digitally-savvy admins — not the target user
-- Automated webshop fulfillment backend — deferred to after manual fulfillment proves out
-- Profit mechanism — non-profit by design
+- Performance review or structured feedback features — Briq is not an HR tool
+- Cash or cash-equivalent redemption items — against core values
+- External company advertising in stores — against core values
+- Mobile native app — web app (responsive) is sufficient for v1
+- Non-digitally-savvy admin support — target admins are digitally comfortable
 
 ## Context
 
-- **Pilot approach:** Founder will test with a small personal group first (friends/colleagues) before external pilots
-- **Teams first:** Microsoft Teams is the first integration target — good bot framework support, relevant for corporate pilot
-- **Web app only for v1:** Admin panel, personal stats, and store are browser-based. Responsive design serves mobile use cases
-- **Store fulfillment:** Starts manual (admin handles redemptions), with path to automated fulfillment later
-- **Non-profit model:** Clients billed at cost — no margin. Financial transparency is a core value
-- **Privacy by design:** No user can ever see another user's balance, history, or statistics. Community warmth is visible; individual scores are not
-- **Briq economy:** Daily allocation (X, to be calibrated), received balance never expires, 1:1 conversion received-to-giveable, redemption reduces received balance
-- **The critical moment:** First briq received is the most important conversion event — must feel warm, personal, and surprising
+- **Platform philosophy:** Not-for-profit, at-cost billing, full financial transparency. This is a social mission, not a business.
+- **No pilot organisation yet.** Building first, then finding values-aligned organisations to pilot with.
+- **Teams first** because the initial target is corporate teams/departments. Slack and WhatsApp follow in later milestones.
+- **Store deferred** to keep v1 focused on the appreciation loop (give → receive → community warmth). Store adds complexity (fulfilment, budget management, item curation) that can wait.
+- **The "first briq received" moment** is identified as the single most critical UX moment — it converts passive members into active participants. Must feel warm, personal, and slightly surprising.
+- **No tech stack decided yet.** Research phase will determine the optimal stack for Teams bot + web app.
+- **Privacy is non-negotiable.** No user can ever see another user's balance, history, or statistics. Sender identity is always visible to recipient.
+- **Daily allocation calibration (X)** is an open question — will be determined through pilot testing.
+- **Variable briq amounts per /give** at launch, monitored for whether fixed-at-1 would be better.
 
 ## Constraints
 
-- **Integration:** Teams Bot Framework for v1 chat integration
-- **Hosting:** Cloud-hosted (flexible — no specific provider locked in)
-- **Privacy:** No user can access another user's data under any circumstances
-- **Store rules:** No cash, no status symbols, no paid placement by external companies
-- **Economy:** Daily allocation expires; total supply always proportional to (X x active users)
-- **Timeline:** ASAP — want a working MVP as fast as possible
+- **Platform:** Microsoft Teams Bot Framework for chat integration
+- **Privacy:** No user can access another user's balance, history, or statistics under any circumstances
+- **No competition mechanics:** No leaderboards, streaks, rankings, or comparative nudges — ever
+- **No unsolicited nudges:** Platform never sends "you haven't given briqs today" or any reminder to give
+- **Financial model:** At-cost billing, no margin, full financial transparency
+- **Store threshold notifications:** Max once per day even if multiple thresholds crossed
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Teams first (not Slack or WhatsApp) | Good bot framework, relevant for corporate pilot, fewer API unknowns than WhatsApp | — Pending |
-| Web app only (no native mobile) | Responsive web covers mobile use cases; reduces build complexity for v1 | — Pending |
-| Manual store fulfillment for v1 | Prove the redemption flow works before investing in automation | — Pending |
-| Cloud-flexible hosting | No reason to lock in a provider yet; decision can be made during research | — Pending |
-| Non-profit, at-cost billing | Core business model — not a feature toggle, a foundational constraint | — Pending |
+| Teams first (not Slack or WhatsApp) | Corporate teams are the initial target; Teams has good bot framework support | — Pending |
+| Defer briq store to v2 | Core value is in giving, not redeeming; reduces v1 complexity significantly | — Pending |
+| Web app included in v1 | Admins need a config surface; users need to see own stats; chat-only is too limited | — Pending |
+| No tech stack preference | Let research determine optimal stack for Teams bot + web app | — Pending |
+| Variable briq amounts at launch | Monitor whether fixed-at-1 would reduce wrong incentives; decide based on pilot data | — Pending |
 
 ## Evolution
 
