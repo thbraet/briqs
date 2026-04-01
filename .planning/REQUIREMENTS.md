@@ -32,7 +32,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **PRSE-04**: Each member can react with the briq emoji exactly once per praise message
 - [x] **PRSE-05**: Members with exhausted daily allocation who try to react receive a private DM warning (never visible in group chat)
 - [ ] **PRSE-06**: Successful reactions receive no confirmation message — the reaction itself is the signal
-- [ ] **PRSE-07**: Recipient receives a private DM summary after the praise settles (initiator name, number of people who joined, reason)
+- [x] **PRSE-07**: Recipient receives a private DM summary after the praise settles (initiator name, number of people who joined, reason)
 - [ ] **PRSE-08**: /praise is only available in group chats, not in direct messages
 
 ### Economy
@@ -54,11 +54,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Community
 
-- [ ] **COMM-01**: Daily anonymous summary posted to a dedicated channel showing total briqs given and anonymised reason messages
-- [ ] **COMM-02**: Summary includes no individual attribution — neither giver nor receiver is identified
-- [ ] **COMM-03**: Summary delivery time is configurable per group by admin
-- [ ] **COMM-04**: If fewer than a configurable minimum number of briqs were given, no summary is posted
-- [ ] **COMM-05**: Summary tone is celebratory and ambient, not analytical
+- [x] **COMM-01**: Daily anonymous summary posted to a dedicated channel showing total briqs given and anonymised reason messages
+- [x] **COMM-02**: Summary includes no individual attribution — neither giver nor receiver is identified
+- [x] **COMM-03**: Summary delivery time is configurable per group by admin
+- [x] **COMM-04**: If fewer than a configurable minimum number of briqs were given, no summary is posted
+- [x] **COMM-05**: Summary tone is celebratory and ambient, not analytical
 
 ### Onboarding
 
@@ -186,13 +186,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PRSE-04 | Phase 3 | Complete |
 | PRSE-05 | Phase 3 | Complete |
 | PRSE-06 | Phase 3 | Pending |
-| PRSE-07 | Phase 3 | Pending |
+| PRSE-07 | Phase 3 | Complete |
 | PRSE-08 | Phase 3 | Pending |
-| COMM-01 | Phase 3 | Pending |
-| COMM-02 | Phase 3 | Pending |
-| COMM-03 | Phase 3 | Pending |
-| COMM-04 | Phase 3 | Pending |
-| COMM-05 | Phase 3 | Pending |
+| COMM-01 | Phase 3 | Complete |
+| COMM-02 | Phase 3 | Complete |
+| COMM-03 | Phase 3 | Complete |
+| COMM-04 | Phase 3 | Complete |
+| COMM-05 | Phase 3 | Complete |
 | EMJI-01 | Phase 3 | Complete |
 | EMJI-02 | Phase 3 | Pending |
 | EMJI-03 | Phase 3 | Complete |
