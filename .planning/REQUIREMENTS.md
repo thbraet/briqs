@@ -41,15 +41,15 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **ECON-02**: Unused daily giveable briqs expire at end of day — no rollover
 - [x] **ECON-03**: Received balance starts at zero when user joins and accumulates over time
 - [x] **ECON-04**: Received balance never expires and is private to the owner
-- [ ] **ECON-05**: User can convert received briqs to giveable briqs at 1:1 rate via `/convert [number]`
+- [x] **ECON-05**: User can convert received briqs to giveable briqs at 1:1 rate via `/convert [number]`
 - [x] **ECON-06**: Conversion does not increase total supply — it redistributes existing briqs
 - [x] **ECON-07**: Daily allocation reset runs automatically (cron/scheduler)
 
 ### Status & Help
 
-- [ ] **INFO-01**: User can check own received balance and remaining daily allocation via `/status`
-- [ ] **INFO-02**: `/status` shows balance per group if user belongs to multiple groups
-- [ ] **INFO-03**: User can see all available commands with brief descriptions via `/help`
+- [x] **INFO-01**: User can check own received balance and remaining daily allocation via `/status`
+- [x] **INFO-02**: `/status` shows balance per group if user belongs to multiple groups
+- [x] **INFO-03**: User can see all available commands with brief descriptions via `/help`
 - [x] **INFO-04**: Graceful error handling — wrong syntax, unknown user, insufficient balance all return friendly corrections, not cryptic errors
 
 ### Community
@@ -169,10 +169,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GIVE-05 | Phase 2 | Complete |
 | GIVE-06 | Phase 2 | Complete |
 | GIVE-07 | Phase 2 | Complete |
-| ECON-05 | Phase 2 | Pending |
-| INFO-01 | Phase 2 | Pending |
-| INFO-02 | Phase 2 | Pending |
-| INFO-03 | Phase 2 | Pending |
+| ECON-05 | Phase 2 | Complete |
+| INFO-01 | Phase 2 | Complete |
+| INFO-02 | Phase 2 | Complete |
+| INFO-03 | Phase 2 | Complete |
 | INFO-04 | Phase 2 | Complete |
 | ONBD-01 | Phase 2 | Pending |
 | ONBD-02 | Phase 2 | Complete |
