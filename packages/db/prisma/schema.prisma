@@ -18,19 +18,70 @@ model Organisation {
 }
 
 model Group {
-  id              String   @id @default(cuid())
-  orgId           String
-  name            String
-  timezone        String // IANA e.g. "Europe/Amsterdam" (per D-01, D-02)
-  dailyAllocation Int      @default(5) // X briqs per day per member (per D-07: configurable per-group)
-  active          Boolean  @default(true)
-  createdAt       DateTime @default(now())
+  id                           String    @id @default(cuid())
+  orgId                        String
+  name                         String
+  timezone                     String // IANA e.g. "Europe/Amsterdam" (per D-01, D-02)
+  dailyAllocation              Int       @default(5) // X briqs per day per member (per D-07: configurable per-group)
+  active                       Boolean   @default(true)
+  createdAt                    DateTime  @default(now())
+  customEmoji                  String?
+  summaryTime                  String?
+  minSummaryThreshold          Int       @default(5)
+  summaryChannelConversationId String?
+  praiseWindowMinutes          Int       @default(240)
 
   org           Organisation      @relation(fields: [orgId], references: [id])
   memberships   GroupMembership[]
   ledgerEntries LedgerEntry[]
+  praiseMessages PraiseMessage[]
+  summaryLogs   SummaryLog[]
 
   @@map("groups")
+}
+
+model PraiseMessage {
+  id                    String    @id @default(cuid())
+  teamsMessageId        String    @unique
+  groupId               String
+  initiatorId           String
+  recipientId           String
+  reason                String?
+  channelConversationId String
+  windowClosesAt        DateTime
+  settledAt             DateTime?
+  createdAt             DateTime  @default(now())
+
+  group     Group            @relation(fields: [groupId], references: [id])
+  reactions PraiseReaction[]
+
+  @@index([windowClosesAt, settledAt])
+  @@map("praise_messages")
+}
+
+model PraiseReaction {
+  id        String   @id @default(cuid())
+  praiseId  String
+  reactorId String
+  credited  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  praise PraiseMessage @relation(fields: [praiseId], references: [id])
+
+  @@unique([praiseId, reactorId])
+  @@map("praise_reactions")
+}
+
+model SummaryLog {
+  id         String   @id @default(cuid())
+  groupId    String
+  totalBriqs Int
+  postedAt   DateTime @default(now())
+
+  group Group @relation(fields: [groupId], references: [id])
+
+  @@index([groupId, postedAt])
+  @@map("summary_logs")
 }
 
 model User {
