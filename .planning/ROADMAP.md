@@ -83,8 +83,14 @@ Plans:
   2. User can sign in with their Microsoft account and see their own received balance and remaining daily allocation per group, their history of briqs given (to whom, when, reason), and their history of briqs received (from whom, when, reason)
   3. Every API endpoint returns only the authenticated user's own data — logging in as User A and requesting User B's stats returns an error, not filtered data
   4. The same Microsoft identity (Teams user ID) that receives briqs in the bot is the same identity that sees those briqs on the dashboard — no manual linking required
-**Plans**: TBD
+**Plans:** 4 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 04-01-PLAN.md — Next.js 15 scaffold, Auth.js v5 with Entra ID, schema migration, and authenticated shell with sidebar
+- [ ] 04-02-PLAN.md — Dashboard balance cards, group switcher, and infinite-scroll history pages (given/received)
+- [ ] 04-03-PLAN.md — Admin setup wizard (5-step guided flow with Graph API integration and Go Live)
+- [ ] 04-04-PLAN.md — Admin settings pages (group details, members, channel, summary config) with human verification
 
 ### Phase 5: Pilot Hardening
 **Goal**: The complete Briq system can be installed in a real corporate Teams tenant with restrictive IT policies, survives production traffic, and recovers gracefully when proactive messaging fails — ready to invite the first pilot organisation
@@ -107,5 +113,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Foundation | 3/3 | Complete   | 2026-03-31 |
 | 2. Core Bot Commands | 4/4 | Complete   | 2026-04-01 |
 | 3. Public Appreciation | 3/4 | In Progress|  |
-| 4. Web Application | 0/TBD | Not started | - |
+| 4. Web Application | 0/4 | Not started | - |
 | 5. Pilot Hardening | 0/TBD | Not started | - |
