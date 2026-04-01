@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 02-core-bot-commands-03-PLAN.md
-last_updated: "2026-04-01T05:50:59.612Z"
+status: verifying
+stopped_at: Completed 02-core-bot-commands-04-PLAN.md
+last_updated: "2026-04-01T05:56:51.567Z"
 last_activity: 2026-04-01
 progress:
   total_phases: 5
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 7
-  completed_plans: 6
+  completed_plans: 7
   percent: 0
 ---
 
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-03-31)
 
 Phase: 02 (core-bot-commands) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-04-01
 
 Progress: [░░░░░░░░░░] 0%
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-core-bot-commands P01 | 4 | 2 tasks | 9 files |
 | Phase 02-core-bot-commands P02 | 3 | 2 tasks | 3 files |
 | Phase 02-core-bot-commands P03 | 13 | 2 tasks | 6 files |
+| Phase 02-core-bot-commands P04 | 2 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -86,6 +87,9 @@ Recent decisions affecting current work:
 - [Phase 02-core-bot-commands]: executeGive extracted as private function shared by handleGive and handleGroupSelection
 - [Phase 02-core-bot-commands]: Nudge race-condition guard: re-query nudgeSentAt inside setTimeout before sending to prevent double-fire
 - [Phase 02-core-bot-commands]: executeConvert exported separately from handleConvert to enable Plan 04 group-selection reply handler to complete multi-group conversions without re-parsing
+- [Phase 02-core-bot-commands]: activity: any in handleInstall — Teams SDK conversationType branded type incompatible with plain string; consistent with give.ts pattern
+- [Phase 02-core-bot-commands]: SendFn cast in index.ts — SDK send() returns Promise<SentActivity>; cast at call-site avoids changing all command signatures
+- [Phase 02-core-bot-commands]: Welcome DM sent via app.send(conversationId,...) directly in handleInstall — install event already carries conversationId
 
 ### Research Flags (action required before phase planning)
 
@@ -109,6 +113,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-01T05:50:59.609Z
-Stopped at: Completed 02-core-bot-commands-03-PLAN.md
+Last session: 2026-04-01T05:56:51.565Z
+Stopped at: Completed 02-core-bot-commands-04-PLAN.md
 Resume file: None
