@@ -11,13 +11,8 @@ import type { App } from '@microsoft/teams.apps';
  * Per D-14 (CONTEXT.md): welcome DM with group name, daily allocation, /give example, /help pointer.
  * Per UI-SPEC surface 8 (ONBD-01).
  */
-export async function handleInstall(
-  app: App,
-  activity: {
-    conversation: { conversationType: string; id: string };
-    from: { id: string; name?: string };
-  },
-): Promise<void> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function handleInstall(app: App, activity: any): Promise<void> {
   // Step 1: Skip team-scope installs — not a personal DM context
   if (activity.conversation.conversationType !== 'personal') {
     return;

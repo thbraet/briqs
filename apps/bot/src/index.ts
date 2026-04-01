@@ -2,13 +2,28 @@ import 'dotenv/config';
 import { App } from '@microsoft/teams.apps';
 import { initScheduler } from './scheduler';
 import { handleGive, handleGroupSelection } from './commands/give';
-import { getPending } from './state/pending-selection';
+import { handleStatus } from './commands/status';
+import { handleConvert, executeConvert } from './commands/convert';
+import { handleHelp } from './commands/help';
+import { handleInstall } from './notifications/onboarding';
+import { getPending, clearPending } from './state/pending-selection';
+
+// The SDK send() returns Promise<SentActivity>, but command handlers only need text-sending capability.
+// Using a broad return type allows both the real SDK send and test mocks to be compatible.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SendFn = (text: string) => Promise<any>;
 
 const app = new App();
 
+// Install event: store conversation reference and send welcome DM
+app.on('install.add', async ({ activity }) => {
+  await handleInstall(app, activity);
+});
+
 // All slash commands arrive as 'message' activities with text set to the command string
 // Teams SDK v2 routes ALL commands through this handler — commandLists in manifest only provides autocomplete hints
-app.on('message', async ({ activity, send }) => {
+app.on('message', async ({ activity, send: _send }) => {
+  const send = _send as unknown as SendFn;
   const text = (activity.text ?? '').trim();
 
   // Check for pending multi-group selection (bare number reply) — must be BEFORE command routing
@@ -16,8 +31,16 @@ app.on('message', async ({ activity, send }) => {
   if (pending && /^\d+$/.test(text)) {
     if (pending.command === 'give') {
       await handleGroupSelection(app, activity, send);
+    } else if (pending.command === 'convert') {
+      const idx = parseInt(text, 10);
+      if (idx < 1 || idx > pending.groups.length) {
+        await send('Reply with just the number — 1, 2, 3... — to pick a group.');
+        return;
+      }
+      const selected = pending.groups[idx - 1];
+      clearPending(activity.from.id);
+      await executeConvert(send, pending.senderId, selected.id, selected.name, pending.amount, activity.id);
     }
-    // Other command types (e.g., 'convert') will be handled by Plan 03
     return;
   }
 
@@ -27,20 +50,17 @@ app.on('message', async ({ activity, send }) => {
   }
 
   if (text.startsWith('/status')) {
-    // Phase 2: dispatch to status handler
-    await send('Status command coming in Phase 2!');
-    return;
-  }
-
-  if (text.startsWith('/help')) {
-    // Phase 2: dispatch to help handler
-    await send('Help command coming in Phase 2!');
+    await handleStatus(activity, send);
     return;
   }
 
   if (text.startsWith('/convert')) {
-    // Phase 2: dispatch to convert handler
-    await send('Convert command coming in Phase 2!');
+    await handleConvert(activity, send);
+    return;
+  }
+
+  if (text.startsWith('/help')) {
+    await handleHelp(send);
     return;
   }
 
@@ -50,8 +70,8 @@ app.on('message', async ({ activity, send }) => {
     return;
   }
 
-  // Per D-12: warm and concise, per D-13: actionable guidance
-  await send("Hmm, I don't know that one. Try /help to see what I can do!");
+  // Unknown command (INFO-04) per UI-SPEC error table
+  await send("Hmm, I don't know that one. Type /help to see what I can do.");
 });
 
 (async () => {
