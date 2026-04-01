@@ -21,16 +21,16 @@ Giving appreciation must be frictionless and spontaneous — if someone deserves
 - [x] /convert command to convert received briqs to giveable — Validated in Phase 02: Core Bot Commands
 - [x] /help command listing available commands — Validated in Phase 02: Core Bot Commands
 - [x] Onboarding flow: welcome message, guided first /give, first-briq-received moment — Validated in Phase 02: Core Bot Commands
+- [x] Teams bot with /praise command for public group appreciation (emoji reactions give 1 briq each, praise settlement summary) — Validated in Phase 03: Public Appreciation
+- [x] Daily anonymous community summary posted to dedicated channel (total briqs, anonymised reasons, minimum threshold) — Validated in Phase 03: Public Appreciation
+- [x] Custom briq emoji per group (Teams supports this) — Validated in Phase 03: Public Appreciation (DB field + bot reads it; admin UI deferred to Phase 04)
 
 ### Active
 
-- [ ] Teams bot with /praise command for public group appreciation (emoji reactions give 1 briq each, praise settlement summary)
-- [ ] Daily anonymous community summary posted to dedicated channel (total briqs, anonymised reasons, minimum threshold)
 - [ ] Web app: admin panel for group creation, user management, channel configuration, summary timing
 - [ ] Web app: personal statistics dashboard (own history of giving, receiving, balance per group)
 - [ ] Onboarding flow: delayed second nudge (30s after first-briq) — deferred to live testing
 - [ ] Store threshold notification when balance crosses item cost (max once/day) — even though store is deferred, the notification infrastructure should be ready
-- [ ] Custom briq emoji per group (Teams supports this)
 
 ### Out of Scope
 
