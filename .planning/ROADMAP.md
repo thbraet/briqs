@@ -47,8 +47,13 @@ Plans:
   3. User can type `/status` and see their current received balance and remaining daily allocation, broken down by group if they belong to more than one
   4. User can type `/convert 5` and have 5 received briqs become 5 giveable briqs without any change to total supply
   5. The first time a user receives a briq, they get a distinctly warm notification — not the same generic DM that subsequent gives produce — followed by a single nudge 30 seconds later, never repeated
-**Plans**: TBD
-**UI hint**: yes
+**Plans:** 4 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Database schema migration (UserConversation, onboarding flags) and shared infrastructure (give-parser, DM utility, pending-selection state)
+- [ ] 02-02-PLAN.md — /give command handler with multi-group selection, recipient DM, first-briq onboarding, and 30-second nudge
+- [ ] 02-03-PLAN.md — /status, /convert, and /help command handlers
+- [ ] 02-04-PLAN.md — Install event handler (welcome DM, conversation reference storage) and final index.ts integration wiring
 
 ### Phase 3: Public Appreciation
 **Goal**: Teams members can publicly celebrate colleagues via /praise, emoji reactions become micro-gifts, and the daily community summary creates ambient warmth — all without any individual comparison or attribution
@@ -94,7 +99,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-03-31 |
-| 2. Core Bot Commands | 0/TBD | Not started | - |
+| 2. Core Bot Commands | 0/4 | Planned | - |
 | 3. Public Appreciation | 0/TBD | Not started | - |
 | 4. Web Application | 0/TBD | Not started | - |
 | 5. Pilot Hardening | 0/TBD | Not started | - |
