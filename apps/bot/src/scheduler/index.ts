@@ -1,7 +1,12 @@
 import { prisma } from '@briqs/db';
+import type { App } from '@microsoft/teams.apps';
 import { scheduleGroupReset } from './group-reset';
+import { startSettlementPoller } from './praise-settlement';
+import { startAllSummarySchedulers } from './community-summary';
 
 export { scheduleGroupReset, removeGroupSchedule, getScheduledJobCount, stopAllJobs } from './group-reset';
+export { startSettlementPoller } from './praise-settlement';
+export { scheduleGroupSummary, startAllSummarySchedulers, stopAllSummaryJobs } from './community-summary';
 
 /**
  * Initialize the scheduler: load all active groups from DB and register cron jobs.
@@ -10,7 +15,7 @@ export { scheduleGroupReset, removeGroupSchedule, getScheduledJobCount, stopAllJ
  * Per Pitfall 3 from research: new groups created at runtime must call
  * scheduleGroupReset() directly — this function only handles startup.
  */
-export async function initScheduler(): Promise<void> {
+export async function initScheduler(app: App): Promise<void> {
   const MAX_RETRIES = 5;
   let attempt = 0;
 
@@ -26,6 +31,15 @@ export async function initScheduler(): Promise<void> {
       }
 
       console.log(`[scheduler] Initialized ${groups.length} group reset jobs`);
+
+      // Start praise settlement poller (runs every minute globally)
+      startSettlementPoller(app);
+      console.log('[scheduler] Settlement poller started');
+
+      // Start community summary schedulers for all groups with configured summary time
+      await startAllSummarySchedulers(app);
+      console.log('[scheduler] Community summary schedulers started');
+
       return;
     } catch (err) {
       attempt++;
@@ -39,3 +53,4 @@ export async function initScheduler(): Promise<void> {
     }
   }
 }
+

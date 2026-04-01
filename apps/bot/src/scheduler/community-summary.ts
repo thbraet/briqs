@@ -105,8 +105,8 @@ export async function postCommunitySummary(group: SummaryGroupData, app: App): P
   });
   if (recentSummary) return;
 
-  // Query total briqs since last summary or last 24 hours
-  const since = recentSummary?.postedAt ?? new Date(Date.now() - 24 * 60 * 60 * 1000);
+  // Query total briqs since last 24 hours (recentSummary is null here — we returned above if it was set)
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
   const briqsAgg = await prisma.ledgerEntry.aggregate({
     where: {
