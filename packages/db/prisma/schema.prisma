@@ -42,15 +42,18 @@ model User {
   memberships      GroupMembership[]
   actorEntries     LedgerEntry[]     @relation("actor")
   recipientEntries LedgerEntry[]     @relation("recipient")
+  conversation     UserConversation?
 
   @@map("users")
 }
 
 model GroupMembership {
-  id       String   @id @default(cuid())
-  userId   String
-  groupId  String
-  joinedAt DateTime @default(now())
+  id                   String    @id @default(cuid())
+  userId               String
+  groupId              String
+  joinedAt             DateTime  @default(now())
+  hasReceivedFirstBriq Boolean   @default(false)
+  nudgeSentAt          DateTime? // null = nudge not yet sent; timestamp = sent
 
   user  User  @relation(fields: [userId], references: [id])
   group Group @relation(fields: [groupId], references: [id])
@@ -79,6 +82,18 @@ model LedgerEntry {
   @@index([groupId, recipientId, type])
   @@index([groupId, createdAt])
   @@map("ledger_entries")
+}
+
+model UserConversation {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  conversationId String   // Teams 1:1 personal conversation ID
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("user_conversations")
 }
 
 enum EntryType {

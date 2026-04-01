@@ -14,4 +14,5 @@ export type {
   GroupMembership,
   LedgerEntry,
   EntryType,
+  UserConversation,
 } from './generated/client';
