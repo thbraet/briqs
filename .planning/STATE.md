@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Phase 4 context gathered
-last_updated: "2026-04-01T19:24:07.040Z"
+status: executing
+stopped_at: Completed 04-web-application-04-01-PLAN.md
+last_updated: "2026-04-01T20:20:26.056Z"
 last_activity: 2026-04-01
 progress:
   total_phases: 5
   completed_phases: 3
-  total_plans: 11
-  completed_plans: 11
+  total_plans: 15
+  completed_plans: 12
   percent: 0
 ---
 
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-31)
 
 **Core value:** Giving appreciation must be frictionless and spontaneous — if someone deserves a thank you, it should take one command and feel genuinely warm.
-**Current focus:** Phase 03 — public-appreciation
+**Current focus:** Phase 04 — web-application
 
 ## Current Position
 
-Phase: 4
-Plan: Not started
-Status: Phase complete — ready for verification
+Phase: 04 (web-application) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-04-01
 
 Progress: [░░░░░░░░░░] 0%
@@ -63,6 +63,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-public-appreciation P03 | 3 | 2 tasks | 4 files |
 | Phase 03-public-appreciation P02 | 2 | 1 tasks | 2 files |
 | Phase 03-public-appreciation P04 | 6 | 2 tasks | 4 files |
+| Phase 04-web-application P01 | 12 | 2 tasks | 49 files |
 
 ## Accumulated Context
 
@@ -105,6 +106,9 @@ Recent decisions affecting current work:
 - [Phase 03-public-appreciation]: TextColor in @microsoft/teams.cards is a closed union without 'Subtle' — use 'Light' for muted text styling
 - [Phase 03-public-appreciation]: Teams SDK v2 catch-all activity handler pattern: app.on('activity') with activity.type guard for messageReaction events — no named route exists
 - [Phase 03-public-appreciation]: initScheduler accepts App instance to pass bot context to all Phase 3 schedulers (settlement poller and community summary)
+- [Phase 04-web-application]: MicrosoftEntraID uses issuer URL not tenantId prop — OIDCUserConfig does not accept tenantId; use issuer: https://login.microsoftonline.com/TENANT_ID/v2.0
+- [Phase 04-web-application]: shadcn/ui v4 (shadcn@4.1.2) uses @base-ui/react instead of @radix-ui — asChild prop does not exist on SheetTrigger or other components
+- [Phase 04-web-application]: Custom SidebarNav Client Component used instead of shadcn sidebar — simpler for fixed 240px UI-SPEC layout; uses next-auth/react signOut() for client-side sign out
 
 ### Research Flags (action required before phase planning)
 
@@ -128,6 +132,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-01T19:24:07.035Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-web-application/04-CONTEXT.md
+Last session: 2026-04-01T20:20:26.052Z
+Stopped at: Completed 04-web-application-04-01-PLAN.md
+Resume file: None
