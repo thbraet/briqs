@@ -1,11 +1,13 @@
 import 'dotenv/config';
 import { App } from '@microsoft/teams.apps';
+import type { IMessageReactionActivity } from '@microsoft/teams.api';
 import { initScheduler } from './scheduler';
 import { handleGive, handleGroupSelection } from './commands/give';
 import { handleStatus } from './commands/status';
 import { handleConvert, executeConvert } from './commands/convert';
 import { handleHelp } from './commands/help';
 import { handleInstall } from './notifications/onboarding';
+import { handlePraise, handlePraiseReaction } from './commands/praise';
 import { getPending, clearPending } from './state/pending-selection';
 
 // The SDK send() returns Promise<SentActivity>, but command handlers only need text-sending capability.
@@ -65,8 +67,7 @@ app.on('message', async ({ activity, send: _send }) => {
   }
 
   if (text.startsWith('/praise')) {
-    // Phase 3: dispatch to praise handler
-    await send('Praise command coming in Phase 3!');
+    await handlePraise(app, activity, send);
     return;
   }
 
@@ -74,9 +75,17 @@ app.on('message', async ({ activity, send: _send }) => {
   await send("Hmm, I don't know that one. Type /help to see what I can do.");
 });
 
+// Catch-all activity handler for emoji reactions on praise cards
+// Teams SDK v2 has no named 'messageReaction' route — must use 'activity' catch-all
+app.on('activity', async ({ activity }) => {
+  if (activity.type !== 'messageReaction') return;
+  const reactionActivity = activity as unknown as IMessageReactionActivity;
+  await handlePraiseReaction(app, reactionActivity);
+});
+
 (async () => {
   const port = parseInt(process.env.PORT ?? '3978');
-  await initScheduler();
+  await initScheduler(app);
   await app.start(port);
   console.log(`Briq bot running on port ${port}`);
 })();

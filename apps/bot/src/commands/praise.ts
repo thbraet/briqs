@@ -128,14 +128,14 @@ export async function handlePraise(app: App, activity: any, send: SendFn): Promi
         new TextBlock(`— from ${initiatorName}`, {
           size: 'Small',
           weight: 'Default',
-          color: 'Subtle',
+          color: 'Light',
           spacing: 'Small',
         }),
       ),
     ),
     new TextBlock(`React to give ${recipientName} a briq ${emoji}`, {
       size: 'Small',
-      color: 'Subtle',
+      color: 'Light',
       wrap: true,
       spacing: 'Default',
       separator: true,
