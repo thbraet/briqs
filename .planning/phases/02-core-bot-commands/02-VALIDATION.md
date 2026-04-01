@@ -2,8 +2,8 @@
 phase: 2
 slug: core-bot-commands
 status: draft
-nyquist_compliant: false
-wave_0_complete: false
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-03-31
 ---
 
@@ -36,42 +36,26 @@ created: 2026-03-31
 
 ## Per-Task Verification Map
 
-| Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
-|---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 02-01-01 | 01 | 1 | GIVE-01 | unit | `pnpm --filter @briqs/bot test -- give` | ❌ W0 | ⬜ pending |
-| 02-01-02 | 01 | 1 | GIVE-02 | unit | `pnpm --filter @briqs/bot test -- give` | ❌ W0 | ⬜ pending |
-| 02-01-03 | 01 | 1 | GIVE-03 | unit | `pnpm --filter @briqs/bot test -- give` | ❌ W0 | ⬜ pending |
-| 02-01-04 | 01 | 1 | GIVE-04 | unit | `pnpm --filter @briqs/bot test -- give` | ❌ W0 | ⬜ pending |
-| 02-01-05 | 01 | 1 | GIVE-05 | unit | `pnpm --filter @briqs/bot test -- give` | ❌ W0 | ⬜ pending |
-| 02-01-06 | 01 | 1 | GIVE-06 | unit (mock app.send) | `pnpm --filter @briqs/bot test -- give` | ❌ W0 | ⬜ pending |
-| 02-01-07 | 01 | 1 | GIVE-07 | unit | `pnpm --filter @briqs/bot test -- give-parser` | ❌ W0 | ⬜ pending |
-| 02-02-01 | 02 | 1 | ECON-05 | unit | `pnpm --filter @briqs/bot test -- convert` | ❌ W0 | ⬜ pending |
-| 02-02-02 | 02 | 1 | INFO-01 | unit | `pnpm --filter @briqs/bot test -- status` | ❌ W0 | ⬜ pending |
-| 02-02-03 | 02 | 1 | INFO-02 | unit | `pnpm --filter @briqs/bot test -- status` | ❌ W0 | ⬜ pending |
-| 02-02-04 | 02 | 1 | INFO-03 | unit | `pnpm --filter @briqs/bot test -- help` | ❌ W0 | ⬜ pending |
-| 02-02-05 | 02 | 1 | INFO-04 | unit | `pnpm --filter @briqs/bot test -- give` | ❌ W0 | ⬜ pending |
-| 02-03-01 | 03 | 2 | ONBD-01 | unit (mock app.send + prisma) | `pnpm --filter @briqs/bot test -- install` | ❌ W0 | ⬜ pending |
-| 02-03-02 | 03 | 2 | ONBD-02 | unit | `pnpm --filter @briqs/bot test -- give` | ❌ W0 | ⬜ pending |
-| 02-03-03 | 03 | 2 | ONBD-03 | unit | `pnpm --filter @briqs/bot test -- give` | ❌ W0 | ⬜ pending |
-| 02-03-04 | 03 | 2 | ONBD-04 | unit (mock) | `pnpm --filter @briqs/bot test -- onboarding` | ❌ W0 | ⬜ pending |
-| 02-03-05 | 03 | 2 | ONBD-05 | unit (fake timers) | `pnpm --filter @briqs/bot test -- onboarding` | ❌ W0 | ⬜ pending |
-| 02-03-06 | 03 | 2 | ONBD-06 | unit | `pnpm --filter @briqs/bot test -- onboarding` | ❌ W0 | ⬜ pending |
+All tasks use `tdd="true"` — tests are created inline as part of the TDD red-green-refactor cycle within each task. No separate Wave 0 plan is needed.
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+| Task ID | Plan | Wave | Description | Requirement | Test Type | Automated Command | Test Strategy | Status |
+|---------|------|------|-------------|-------------|-----------|-------------------|---------------|--------|
+| 02-01-T1 | 01 | 1 | DB schema migration | GIVE-07 | migration | `npx prisma validate && npx prisma migrate status` | Prisma validate | pending |
+| 02-01-T2 | 01 | 1 | Parser, DM, pending-selection | GIVE-04, GIVE-05 | unit | `pnpm --filter @briqs/bot test -- --run` | inline TDD | pending |
+| 02-02-T1 | 02 | 2 | /give handler + notifications | GIVE-01 through GIVE-06, ONBD-02 through ONBD-06, INFO-04 | unit | `pnpm --filter @briqs/bot test -- --run give` | inline TDD | pending |
+| 02-02-T2 | 02 | 2 | Wire /give into index.ts | GIVE-01 | compilation | `pnpm --filter @briqs/bot exec tsc --noEmit` | type check | pending |
+| 02-03-T1 | 03 | 2 | /status handler | INFO-01, INFO-02 | unit | `pnpm --filter @briqs/bot test -- --run status` | inline TDD | pending |
+| 02-03-T2 | 03 | 2 | /convert + /help handlers | ECON-05, INFO-03 | unit | `pnpm --filter @briqs/bot test -- --run "convert\|help"` | inline TDD | pending |
+| 02-04-T1 | 04 | 3 | Install handler + welcome DM | ONBD-01 | unit | `pnpm --filter @briqs/bot test -- --run "install\|onboarding"` | inline TDD | pending |
+| 02-04-T2 | 04 | 3 | Wire all handlers into index.ts | ONBD-02, ONBD-03 | compilation + integration | `pnpm --filter @briqs/bot exec tsc --noEmit && pnpm --filter @briqs/bot test -- --run` | type check + full suite | pending |
+
+*Status: pending . green . red . flaky*
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] `apps/bot/src/commands/__tests__/give.test.ts` — stubs for GIVE-01 through GIVE-07, ONBD-02, ONBD-03, INFO-04
-- [ ] `apps/bot/src/commands/__tests__/status.test.ts` — stubs for INFO-01, INFO-02
-- [ ] `apps/bot/src/commands/__tests__/convert.test.ts` — stubs for ECON-05
-- [ ] `apps/bot/src/commands/__tests__/help.test.ts` — stubs for INFO-03
-- [ ] `apps/bot/src/commands/__tests__/install.test.ts` — stubs for ONBD-01
-- [ ] `apps/bot/src/notifications/__tests__/onboarding.test.ts` — stubs for ONBD-04, ONBD-05, ONBD-06
-- [ ] `apps/bot/src/parsing/__tests__/give-parser.test.ts` — stubs for GIVE-07 and parser edge cases
-- [ ] DB migration: `packages/db/prisma/schema.prisma` additions for `UserConversation` and `GroupMembership.hasReceivedFirstBriq`
-- [ ] Prisma migration: `npx prisma migrate dev --name add_conversation_refs`
+Not applicable — all plans use inline TDD (`tdd="true"` on tasks). Tests are created as part of each task's red-green-refactor cycle. No pre-existing test stubs are required.
 
 ---
 
@@ -79,19 +63,19 @@ created: 2026-03-31
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| `install.add` fires for org-wide personal scope | ONBD-01 | Requires live Teams tenant with org-wide install | Deploy to dev tunnel → install bot org-wide → verify `install.add` with `conversationType === 'personal'` fires per user |
-| DM delivery to real Teams user | GIVE-06 | Requires live Teams environment | Deploy to dev tunnel → run `/give` → verify recipient sees DM in Teams |
-| 30-second nudge timing feels natural | ONBD-05 | Subjective UX timing | Deploy → trigger first briq → verify nudge arrives ~30s later, feels natural not jarring |
+| `install.add` fires for org-wide personal scope | ONBD-01 | Requires live Teams tenant with org-wide install | Deploy to dev tunnel -> install bot org-wide -> verify `install.add` with `conversationType === 'personal'` fires per user |
+| DM delivery to real Teams user | GIVE-06 | Requires live Teams environment | Deploy to dev tunnel -> run `/give` -> verify recipient sees DM in Teams |
+| 30-second nudge timing feels natural | ONBD-05 | Subjective UX timing | Deploy -> trigger first briq -> verify nudge arrives ~30s later, feels natural not jarring |
 
 ---
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 10s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify (inline TDD creates tests within each task)
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 not needed — inline TDD covers all test creation
+- [x] No watch-mode flags
+- [x] Feedback latency < 10s
+- [x] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
