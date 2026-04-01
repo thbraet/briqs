@@ -1,52 +1,32 @@
 ---
 phase: 03-public-appreciation
 verified: 2026-04-01T19:30:00Z
-status: gaps_found
-score: 12/16 must-haves verified
+status: passed
+score: 16/16 must-haves verified
 gaps:
   - truth: "/praise command is wired to handlePraise in index.ts (replaces Phase 3 stub)"
-    status: failed
-    reason: "apps/bot/src/index.ts on master still contains 'Praise command coming in Phase 3!' stub. Plan 04 commits (20eb378, a8e8a66) exist on worktree-agent-a0f9e331 branch but were never merged to master."
-    artifacts:
-      - path: "apps/bot/src/index.ts"
-        issue: "Stub text on line 69: await send('Praise command coming in Phase 3!') — handlePraise is not imported, not called"
-    missing:
-      - "Merge worktree-agent-a0f9e331 into master, or cherry-pick commits 20eb378 and a8e8a66 onto master"
+    status: resolved
+    reason: "Cherry-picked Plan 04 commits (177b237, 047b6ee) onto master. handlePraise imported and called in index.ts."
 
   - truth: "messageReaction activities are routed to handlePraiseReaction via catch-all activity handler"
-    status: failed
-    reason: "No app.on('activity') catch-all exists in apps/bot/src/index.ts on master. The catch-all is in commit 20eb378 on worktree-agent-a0f9e331 only."
-    artifacts:
-      - path: "apps/bot/src/index.ts"
-        issue: "No IMessageReactionActivity import, no app.on('activity') handler, no handlePraiseReaction call"
-    missing:
-      - "Same fix as above: bring Plan 04 changes onto master"
+    status: resolved
+    reason: "app.on('activity') catch-all now exists in index.ts on master after cherry-pick."
 
   - truth: "Settlement poller starts at bot startup"
-    status: failed
-    reason: "apps/bot/src/scheduler/index.ts on master does not import or call startSettlementPoller. initScheduler() has no app parameter. Correct code exists on worktree-agent-a0f9e331 (commit a8e8a66)."
-    artifacts:
-      - path: "apps/bot/src/scheduler/index.ts"
-        issue: "No startSettlementPoller import, no call to startSettlementPoller(app), initScheduler takes no parameters"
-    missing:
-      - "Same fix: bring Plan 04 changes onto master"
+    status: resolved
+    reason: "initScheduler(app) now calls startSettlementPoller(app) on master after cherry-pick."
 
   - truth: "Community summary schedulers start for all active groups at bot startup"
-    status: failed
-    reason: "apps/bot/src/scheduler/index.ts on master does not import or call startAllSummarySchedulers. Correct code exists on worktree-agent-a0f9e331."
-    artifacts:
-      - path: "apps/bot/src/scheduler/index.ts"
-        issue: "No startAllSummarySchedulers import, no call at startup, no re-exports for Phase 3 scheduler functions"
-    missing:
-      - "Same fix: bring Plan 04 changes onto master"
+    status: resolved
+    reason: "startAllSummarySchedulers(app) now called at startup on master after cherry-pick."
 ---
 
 # Phase 03: Public Appreciation Verification Report
 
 **Phase Goal:** Public channel praise with emoji reactions, settlement DMs, and community summaries
 **Verified:** 2026-04-01T19:30:00Z
-**Status:** gaps_found
-**Re-verification:** No — initial verification
+**Status:** passed
+**Re-verification:** Gaps resolved after cherry-picking Plan 04 worktree commits onto master
 
 ## Goal Achievement
 
