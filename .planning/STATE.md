@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Phase 3 context gathered
-last_updated: "2026-04-01T07:31:33.342Z"
+status: executing
+stopped_at: Completed 03-public-appreciation-01-PLAN.md
+last_updated: "2026-04-01T16:37:31.159Z"
 last_activity: 2026-04-01
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 7
-  completed_plans: 7
+  total_plans: 11
+  completed_plans: 8
   percent: 0
 ---
 
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-31)
 
 **Core value:** Giving appreciation must be frictionless and spontaneous — if someone deserves a thank you, it should take one command and feel genuinely warm.
-**Current focus:** Phase 02 — core-bot-commands
+**Current focus:** Phase 03 — public-appreciation
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
-Status: Phase complete — ready for verification
+Phase: 03 (public-appreciation) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-04-01
 
 Progress: [░░░░░░░░░░] 0%
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02-core-bot-commands P02 | 3 | 2 tasks | 3 files |
 | Phase 02-core-bot-commands P03 | 13 | 2 tasks | 6 files |
 | Phase 02-core-bot-commands P04 | 2 | 2 tasks | 4 files |
+| Phase 03-public-appreciation P01 | 4 | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -90,6 +91,9 @@ Recent decisions affecting current work:
 - [Phase 02-core-bot-commands]: activity: any in handleInstall — Teams SDK conversationType branded type incompatible with plain string; consistent with give.ts pattern
 - [Phase 02-core-bot-commands]: SendFn cast in index.ts — SDK send() returns Promise<SentActivity>; cast at call-site avoids changing all command signatures
 - [Phase 02-core-bot-commands]: Welcome DM sent via app.send(conversationId,...) directly in handleInstall — install event already carries conversationId
+- [Phase 03-public-appreciation]: computeGiveableBalance exported from ledger.ts (not duplicated) — DRY; praise.ts imports it directly
+- [Phase 03-public-appreciation]: Praise parser requires 'for' + non-empty reason per UI-SPEC; returns null if missing — guard is in parser
+- [Phase 03-public-appreciation]: recordReactionBriq creates PraiseReaction optimistically then checks balance — reaction always recorded even when no briq credited
 
 ### Research Flags (action required before phase planning)
 
@@ -113,6 +117,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-01T07:31:33.338Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-public-appreciation/03-CONTEXT.md
+Last session: 2026-04-01T16:37:31.155Z
+Stopped at: Completed 03-public-appreciation-01-PLAN.md
+Resume file: None
