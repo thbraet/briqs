@@ -87,24 +87,29 @@ model SummaryLog {
 model User {
   id          String   @id // Teams user ID (AAD object ID) — not auto-generated
   displayName String
+  name        String?  // Auth.js display name field
   email       String?  @unique
+  image       String?  // Auth.js avatar field
   createdAt   DateTime @default(now())
 
   memberships      GroupMembership[]
   actorEntries     LedgerEntry[]     @relation("actor")
   recipientEntries LedgerEntry[]     @relation("recipient")
   conversation     UserConversation?
+  accounts         Account[]
+  sessions         Session[]
 
   @@map("users")
 }
 
 model GroupMembership {
-  id                   String    @id @default(cuid())
+  id                   String     @id @default(cuid())
   userId               String
   groupId              String
-  joinedAt             DateTime  @default(now())
-  hasReceivedFirstBriq Boolean   @default(false)
-  nudgeSentAt          DateTime? // null = nudge not yet sent; timestamp = sent
+  joinedAt             DateTime   @default(now())
+  hasReceivedFirstBriq Boolean    @default(false)
+  nudgeSentAt          DateTime?  // null = nudge not yet sent; timestamp = sent
+  role                 MemberRole @default(member)
 
   user  User  @relation(fields: [userId], references: [id])
   group Group @relation(fields: [groupId], references: [id])
@@ -155,4 +160,44 @@ enum EntryType {
   convert_out // debit received balance
   convert_in // credit giveable balance
   reversal
+}
+
+enum MemberRole {
+  admin
+  member
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  @@unique([identifier, token])
+  @@map("verification_tokens")
 }

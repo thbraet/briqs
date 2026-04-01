@@ -15,4 +15,8 @@ export type {
   LedgerEntry,
   EntryType,
   UserConversation,
+  Account,
+  Session,
+  VerificationToken,
+  MemberRole,
 } from './generated/client';
