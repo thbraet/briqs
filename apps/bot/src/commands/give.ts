@@ -5,7 +5,10 @@ import { parseGiveCommand } from '../parsing/give-parser';
 import { sendDm } from '../notifications/dm';
 import { setPending, getPending, clearPending } from '../state/pending-selection';
 
-type SendFn = (text: string) => Promise<void>;
+// The SDK send() returns Promise<SentActivity>, but we only need the text-sending capability.
+// Using a broad return type allows both the real SDK send and test mocks to be compatible.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SendFn = (text: string) => Promise<any>;
 
 /**
  * Handle the /give command.

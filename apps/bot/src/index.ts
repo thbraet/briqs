@@ -1,6 +1,8 @@
 import 'dotenv/config';
 import { App } from '@microsoft/teams.apps';
 import { initScheduler } from './scheduler';
+import { handleGive, handleGroupSelection } from './commands/give';
+import { getPending } from './state/pending-selection';
 
 const app = new App();
 
@@ -9,9 +11,18 @@ const app = new App();
 app.on('message', async ({ activity, send }) => {
   const text = (activity.text ?? '').trim();
 
+  // Check for pending multi-group selection (bare number reply) — must be BEFORE command routing
+  const pending = getPending(activity.from.id);
+  if (pending && /^\d+$/.test(text)) {
+    if (pending.command === 'give') {
+      await handleGroupSelection(app, activity, send);
+    }
+    // Other command types (e.g., 'convert') will be handled by Plan 03
+    return;
+  }
+
   if (text.startsWith('/give')) {
-    // Phase 2: dispatch to give handler
-    await send('Give command coming in Phase 2!');
+    await handleGive(app, activity, send);
     return;
   }
 
