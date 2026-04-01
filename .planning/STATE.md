@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-web-application-04-01-PLAN.md
-last_updated: "2026-04-01T20:20:26.056Z"
+stopped_at: Completed 04-web-application-04-02-PLAN.md
+last_updated: "2026-04-01T20:28:06.343Z"
 last_activity: 2026-04-01
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 15
-  completed_plans: 12
+  completed_plans: 13
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-03-31)
 ## Current Position
 
 Phase: 04 (web-application) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-04-01
 
@@ -64,6 +64,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-public-appreciation P02 | 2 | 1 tasks | 2 files |
 | Phase 03-public-appreciation P04 | 6 | 2 tasks | 4 files |
 | Phase 04-web-application P01 | 12 | 2 tasks | 49 files |
+| Phase 04-web-application P02 | 4 | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -109,6 +110,8 @@ Recent decisions affecting current work:
 - [Phase 04-web-application]: MicrosoftEntraID uses issuer URL not tenantId prop — OIDCUserConfig does not accept tenantId; use issuer: https://login.microsoftonline.com/TENANT_ID/v2.0
 - [Phase 04-web-application]: shadcn/ui v4 (shadcn@4.1.2) uses @base-ui/react instead of @radix-ui — asChild prop does not exist on SheetTrigger or other components
 - [Phase 04-web-application]: Custom SidebarNav Client Component used instead of shadcn sidebar — simpler for fixed 240px UI-SPEC layout; uses next-auth/react signOut() for client-side sign out
+- [Phase 04-web-application]: @base-ui/react Select onValueChange type is (string | null) — handler must guard against null; differs from standard Radix UI Select
+- [Phase 04-web-application]: buildHistoryQuery extracted to lib/history.ts for unit testability — pure function, no Prisma dependency; route builds typed where clauses independently to avoid complex Prisma type casting
 
 ### Research Flags (action required before phase planning)
 
@@ -132,6 +135,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-01T20:20:26.052Z
-Stopped at: Completed 04-web-application-04-01-PLAN.md
+Last session: 2026-04-01T20:28:06.338Z
+Stopped at: Completed 04-web-application-04-02-PLAN.md
 Resume file: None

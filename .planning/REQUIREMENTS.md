@@ -77,17 +77,17 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **ADMN-04**: Admin can set the daily summary delivery time
 - [ ] **ADMN-05**: Admin can set the minimum briq threshold for daily summary posting
 - [ ] **ADMN-06**: Admin can configure a custom briq emoji for their group
-- [ ] **ADMN-07**: One store can serve multiple groups (infrastructure ready for v2 store)
+- [x] **ADMN-07**: One store can serve multiple groups (infrastructure ready for v2 store)
 - [ ] **ADMN-08**: Admin setup completable in under 10 minutes
 - [ ] **ADMN-09**: Admin receives a checklist confirmation before group goes live
 
 ### Personal Dashboard (Web)
 
-- [ ] **DASH-01**: User can view own current received balance per group
-- [ ] **DASH-02**: User can view own remaining daily giveable allocation
-- [ ] **DASH-03**: User can view history of briqs given (to whom, when, reason)
-- [ ] **DASH-04**: User can view history of briqs received (from whom, when, reason)
-- [ ] **DASH-05**: No user can ever see another user's balance, history, or statistics
+- [x] **DASH-01**: User can view own current received balance per group
+- [x] **DASH-02**: User can view own remaining daily giveable allocation
+- [x] **DASH-03**: User can view history of briqs given (to whom, when, reason)
+- [x] **DASH-04**: User can view history of briqs received (from whom, when, reason)
+- [x] **DASH-05**: No user can ever see another user's balance, history, or statistics
 
 ### Multi-Group
 
@@ -202,14 +202,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ADMN-04 | Phase 4 | Pending |
 | ADMN-05 | Phase 4 | Pending |
 | ADMN-06 | Phase 4 | Pending |
-| ADMN-07 | Phase 4 | Pending |
+| ADMN-07 | Phase 4 | Complete |
 | ADMN-08 | Phase 4 | Pending |
 | ADMN-09 | Phase 4 | Pending |
-| DASH-01 | Phase 4 | Pending |
-| DASH-02 | Phase 4 | Pending |
-| DASH-03 | Phase 4 | Pending |
-| DASH-04 | Phase 4 | Pending |
-| DASH-05 | Phase 4 | Pending |
+| DASH-01 | Phase 4 | Complete |
+| DASH-02 | Phase 4 | Complete |
+| DASH-03 | Phase 4 | Complete |
+| DASH-04 | Phase 4 | Complete |
+| DASH-05 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 57 total
