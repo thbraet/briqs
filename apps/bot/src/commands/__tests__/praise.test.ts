@@ -32,18 +32,41 @@ vi.mock('../../parsing/praise-parser', () => ({
   parsePraiseCommand: vi.fn(),
 }));
 
-vi.mock('@microsoft/teams.cards', () => ({
-  AdaptiveCard: vi.fn().mockImplementation((...body: any[]) => ({ type: 'AdaptiveCard', body, version: '1.5' })),
-  TextBlock: vi.fn().mockImplementation((text: string, opts?: any) => ({ type: 'TextBlock', text, ...opts })),
-  ColumnSet: vi.fn().mockImplementation((opts?: any) => ({ type: 'ColumnSet', ...opts })),
-  Column: vi.fn().mockImplementation((...items: any[]) => ({ type: 'Column', items })),
-}));
+vi.mock('@microsoft/teams.cards', () => {
+  function AdaptiveCard(...body: any[]) {
+    (this as any).type = 'AdaptiveCard';
+    (this as any).body = body;
+    (this as any).version = '1.5';
+  }
+  function TextBlock(text: string, opts?: any) {
+    (this as any).type = 'TextBlock';
+    (this as any).text = text;
+    Object.assign(this as any, opts ?? {});
+  }
+  function ColumnSet(...args: any[]) {
+    (this as any).type = 'ColumnSet';
+    (this as any).columns = args;
+  }
+  function Column(...items: any[]) {
+    (this as any).type = 'Column';
+    (this as any).items = items;
+  }
+  return {
+    AdaptiveCard: vi.fn().mockImplementation(function (...args: any[]) { AdaptiveCard.apply(this, args); }),
+    TextBlock: vi.fn().mockImplementation(function (...args: any[]) { TextBlock.apply(this, args as any); }),
+    ColumnSet: vi.fn().mockImplementation(function (...args: any[]) { ColumnSet.apply(this, args); }),
+    Column: vi.fn().mockImplementation(function (...args: any[]) { Column.apply(this, args); }),
+  };
+});
 
-vi.mock('@microsoft/teams.api', () => ({
-  MessageActivity: vi.fn().mockImplementation(() => ({
-    addCard: vi.fn().mockReturnThis(),
-  })),
-}));
+vi.mock('@microsoft/teams.api', () => {
+  function MessageActivity() {
+    (this as any).addCard = vi.fn().mockReturnThis();
+  }
+  return {
+    MessageActivity: vi.fn().mockImplementation(function () { MessageActivity.apply(this); }),
+  };
+});
 
 // ---- Helpers ----
 
