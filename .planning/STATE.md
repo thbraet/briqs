@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-web-application-04-02-PLAN.md
-last_updated: "2026-04-01T20:28:06.343Z"
+stopped_at: Completed 04-web-application-04-04-PLAN.md (awaiting human-verify checkpoint)
+last_updated: "2026-04-01T20:38:45.471Z"
 last_activity: 2026-04-01
 progress:
   total_phases: 5
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 15
-  completed_plans: 13
+  completed_plans: 15
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-03-31)
 ## Current Position
 
 Phase: 04 (web-application) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-04-01
 
@@ -65,6 +65,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 03-public-appreciation P04 | 6 | 2 tasks | 4 files |
 | Phase 04-web-application P01 | 12 | 2 tasks | 49 files |
 | Phase 04-web-application P02 | 4 | 2 tasks | 11 files |
+| Phase 04-web-application P04 | 3 | 1 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -112,6 +113,8 @@ Recent decisions affecting current work:
 - [Phase 04-web-application]: Custom SidebarNav Client Component used instead of shadcn sidebar — simpler for fixed 240px UI-SPEC layout; uses next-auth/react signOut() for client-side sign out
 - [Phase 04-web-application]: @base-ui/react Select onValueChange type is (string | null) — handler must guard against null; differs from standard Radix UI Select
 - [Phase 04-web-application]: buildHistoryQuery extracted to lib/history.ts for unit testability — pure function, no Prisma dependency; route builds typed where clauses independently to avoid complex Prisma type casting
+- [Phase 04-web-application]: Admin layout calls notFound() not redirect() for non-admins — D-12: do not confirm admin pages exist
+- [Phase 04-web-application]: verifyAdmin() helper queries DB on each server action call — no session-level caching of role
 
 ### Research Flags (action required before phase planning)
 
@@ -135,6 +138,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-01T20:28:06.338Z
-Stopped at: Completed 04-web-application-04-02-PLAN.md
+Last session: 2026-04-01T20:38:45.468Z
+Stopped at: Completed 04-web-application-04-04-PLAN.md (awaiting human-verify checkpoint)
 Resume file: None

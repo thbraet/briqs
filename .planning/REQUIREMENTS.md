@@ -71,15 +71,15 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Admin Panel (Web)
 
-- [ ] **ADMN-01**: Admin can create and manage groups
-- [ ] **ADMN-02**: Admin can add users to groups (via Teams account)
-- [ ] **ADMN-03**: Admin can select which Teams channel a group operates on
-- [ ] **ADMN-04**: Admin can set the daily summary delivery time
-- [ ] **ADMN-05**: Admin can set the minimum briq threshold for daily summary posting
-- [ ] **ADMN-06**: Admin can configure a custom briq emoji for their group
+- [x] **ADMN-01**: Admin can create and manage groups
+- [x] **ADMN-02**: Admin can add users to groups (via Teams account)
+- [x] **ADMN-03**: Admin can select which Teams channel a group operates on
+- [x] **ADMN-04**: Admin can set the daily summary delivery time
+- [x] **ADMN-05**: Admin can set the minimum briq threshold for daily summary posting
+- [x] **ADMN-06**: Admin can configure a custom briq emoji for their group
 - [x] **ADMN-07**: One store can serve multiple groups (infrastructure ready for v2 store)
-- [ ] **ADMN-08**: Admin setup completable in under 10 minutes
-- [ ] **ADMN-09**: Admin receives a checklist confirmation before group goes live
+- [x] **ADMN-08**: Admin setup completable in under 10 minutes
+- [x] **ADMN-09**: Admin receives a checklist confirmation before group goes live
 
 ### Personal Dashboard (Web)
 
@@ -196,15 +196,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | EMJI-01 | Phase 3 | Complete |
 | EMJI-02 | Phase 3 | Complete |
 | EMJI-03 | Phase 3 | Complete |
-| ADMN-01 | Phase 4 | Pending |
-| ADMN-02 | Phase 4 | Pending |
-| ADMN-03 | Phase 4 | Pending |
-| ADMN-04 | Phase 4 | Pending |
-| ADMN-05 | Phase 4 | Pending |
-| ADMN-06 | Phase 4 | Pending |
+| ADMN-01 | Phase 4 | Complete |
+| ADMN-02 | Phase 4 | Complete |
+| ADMN-03 | Phase 4 | Complete |
+| ADMN-04 | Phase 4 | Complete |
+| ADMN-05 | Phase 4 | Complete |
+| ADMN-06 | Phase 4 | Complete |
 | ADMN-07 | Phase 4 | Complete |
-| ADMN-08 | Phase 4 | Pending |
-| ADMN-09 | Phase 4 | Pending |
+| ADMN-08 | Phase 4 | Complete |
+| ADMN-09 | Phase 4 | Complete |
 | DASH-01 | Phase 4 | Complete |
 | DASH-02 | Phase 4 | Complete |
 | DASH-03 | Phase 4 | Complete |
