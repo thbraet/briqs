@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Phase 2 UI-SPEC approved
-last_updated: "2026-03-31T21:34:49.196Z"
-last_activity: 2026-03-31
+status: executing
+stopped_at: Completed 02-core-bot-commands-01-PLAN.md
+last_updated: "2026-04-01T05:24:23.964Z"
+last_activity: 2026-04-01
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 7
+  completed_plans: 4
   percent: 0
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-31)
 
 **Core value:** Giving appreciation must be frictionless and spontaneous — if someone deserves a thank you, it should take one command and feel genuinely warm.
-**Current focus:** Phase 01 — foundation
+**Current focus:** Phase 02 — core-bot-commands
 
 ## Current Position
 
-Phase: 2
-Plan: Not started
-Status: Phase complete — ready for verification
-Last activity: 2026-03-31
+Phase: 02 (core-bot-commands) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
+Last activity: 2026-04-01
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-foundation P01 | 35 | 2 tasks | 22 files |
 | Phase 01-foundation P02 | 12 | 2 tasks | 13 files |
 | Phase 01-foundation P03 | 9 | 3 tasks | 17 files |
+| Phase 02-core-bot-commands P01 | 4 | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,9 @@ Recent decisions affecting current work:
 - [Phase 01-foundation]: node-cron v4 API: named import for ScheduledTask type, no 'scheduled' option in TaskOptions (tasks start immediately)
 - [Phase 01-foundation]: tsconfig.json must exclude test files + vitest.config.ts must set include/exclude to prevent dist/ compiled test files from polluting vitest runs
 - [Phase 01-foundation]: Turborepo 2.x: turbo.json 'pipeline' field renamed to 'tasks'
+- [Phase 02-core-bot-commands]: DATABASE_URL for Prisma CLI resolved from packages/db/prisma/.env for local development
+- [Phase 02-core-bot-commands]: sendDm takes app as parameter (not imported from index.ts) enabling clean unit test injection
+- [Phase 02-core-bot-commands]: PendingCommand.recipientId/recipientName are optional — convert command handlers don't need to provide recipient fields
 
 ### Research Flags (action required before phase planning)
 
@@ -99,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-31T21:34:49.192Z
-Stopped at: Phase 2 UI-SPEC approved
-Resume file: .planning/phases/02-core-bot-commands/02-UI-SPEC.md
+Last session: 2026-04-01T05:24:23.961Z
+Stopped at: Completed 02-core-bot-commands-01-PLAN.md
+Resume file: None

@@ -19,10 +19,10 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **GIVE-01**: User can give briqs to another user via `/give [number] to [person] for [reason]` in Teams
 - [ ] **GIVE-02**: The `for [reason]` field is optional but encouraged via placeholder text "what specifically did they do?"
 - [ ] **GIVE-03**: Giver must have sufficient daily allocation remaining; clear error message if not
-- [ ] **GIVE-04**: If giver and recipient share multiple groups, giver is prompted to select which group balance to give from
-- [ ] **GIVE-05**: If giver and recipient share only one group, balance selection is automatic (no UI shown)
+- [x] **GIVE-04**: If giver and recipient share multiple groups, giver is prompted to select which group balance to give from
+- [x] **GIVE-05**: If giver and recipient share only one group, balance selection is automatic (no UI shown)
 - [ ] **GIVE-06**: Recipient receives immediate private DM notification with sender name, briq count, and reason message
-- [ ] **GIVE-07**: Variable briq amounts per give (not locked to 1) — monitored for misuse during pilot
+- [x] **GIVE-07**: Variable briq amounts per give (not locked to 1) — monitored for misuse during pilot
 
 ### Praise
 
@@ -165,10 +165,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GIVE-01 | Phase 2 | Pending |
 | GIVE-02 | Phase 2 | Pending |
 | GIVE-03 | Phase 2 | Pending |
-| GIVE-04 | Phase 2 | Pending |
-| GIVE-05 | Phase 2 | Pending |
+| GIVE-04 | Phase 2 | Complete |
+| GIVE-05 | Phase 2 | Complete |
 | GIVE-06 | Phase 2 | Pending |
-| GIVE-07 | Phase 2 | Pending |
+| GIVE-07 | Phase 2 | Complete |
 | ECON-05 | Phase 2 | Pending |
 | INFO-01 | Phase 2 | Pending |
 | INFO-02 | Phase 2 | Pending |
