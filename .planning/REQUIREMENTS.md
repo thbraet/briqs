@@ -27,13 +27,13 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Praise
 
 - [x] **PRSE-01**: User can start a public praise via `/praise [person] for [reason]` in any group channel where the bot is present
-- [ ] **PRSE-02**: Bot posts a formatted praise card in the channel with initiator name, recipient name, and reason
+- [x] **PRSE-02**: Bot posts a formatted praise card in the channel with initiator name, recipient name, and reason
 - [x] **PRSE-03**: Any group member can react with the briq emoji to give exactly 1 briq to the recipient
 - [x] **PRSE-04**: Each member can react with the briq emoji exactly once per praise message
 - [x] **PRSE-05**: Members with exhausted daily allocation who try to react receive a private DM warning (never visible in group chat)
-- [ ] **PRSE-06**: Successful reactions receive no confirmation message — the reaction itself is the signal
+- [x] **PRSE-06**: Successful reactions receive no confirmation message — the reaction itself is the signal
 - [x] **PRSE-07**: Recipient receives a private DM summary after the praise settles (initiator name, number of people who joined, reason)
-- [ ] **PRSE-08**: /praise is only available in group chats, not in direct messages
+- [x] **PRSE-08**: /praise is only available in group chats, not in direct messages
 
 ### Economy
 
@@ -98,7 +98,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Custom Emoji
 
 - [x] **EMJI-01**: Group admin can replace default 🧱 emoji with a custom emoji for their group
-- [ ] **EMJI-02**: Custom emoji applies to all praise interactions within that group
+- [x] **EMJI-02**: Custom emoji applies to all praise interactions within that group
 - [x] **EMJI-03**: Default 🧱 is used as fallback if no custom emoji is configured
 
 ## v2 Requirements
@@ -181,20 +181,20 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ONBD-05 | Phase 2 | Complete |
 | ONBD-06 | Phase 2 | Complete |
 | PRSE-01 | Phase 3 | Complete |
-| PRSE-02 | Phase 3 | Pending |
+| PRSE-02 | Phase 3 | Complete |
 | PRSE-03 | Phase 3 | Complete |
 | PRSE-04 | Phase 3 | Complete |
 | PRSE-05 | Phase 3 | Complete |
-| PRSE-06 | Phase 3 | Pending |
+| PRSE-06 | Phase 3 | Complete |
 | PRSE-07 | Phase 3 | Complete |
-| PRSE-08 | Phase 3 | Pending |
+| PRSE-08 | Phase 3 | Complete |
 | COMM-01 | Phase 3 | Complete |
 | COMM-02 | Phase 3 | Complete |
 | COMM-03 | Phase 3 | Complete |
 | COMM-04 | Phase 3 | Complete |
 | COMM-05 | Phase 3 | Complete |
 | EMJI-01 | Phase 3 | Complete |
-| EMJI-02 | Phase 3 | Pending |
+| EMJI-02 | Phase 3 | Complete |
 | EMJI-03 | Phase 3 | Complete |
 | ADMN-01 | Phase 4 | Pending |
 | ADMN-02 | Phase 4 | Pending |

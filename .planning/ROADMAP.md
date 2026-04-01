@@ -65,11 +65,11 @@ Plans:
   3. After the reaction window closes, the praised user receives a private DM summary showing who initiated the praise, how many people joined, and the reason — with no further reactions counted
   4. The daily anonymous summary posted to the configured channel contains total briqs given and anonymised reason text — no giver name, no receiver name, no per-user totals appear anywhere in the message
   5. A group with a custom briq emoji configured sees that emoji throughout all praise interactions instead of the default brick emoji
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 - [x] 03-01-PLAN.md — Schema migration (PraiseMessage, PraiseReaction, SummaryLog tables, Group field additions), praise parser, and praise service layer
-- [ ] 03-02-PLAN.md — /praise command handler with Adaptive Card posting and emoji reaction handler
+- [x] 03-02-PLAN.md — /praise command handler with Adaptive Card posting and emoji reaction handler
 - [x] 03-03-PLAN.md — Praise settlement scheduler and community summary scheduler
 - [ ] 03-04-PLAN.md — Index.ts wiring for /praise command, reaction catch-all, and scheduler initialization
 **UI hint**: yes
@@ -106,6 +106,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/3 | Complete   | 2026-03-31 |
 | 2. Core Bot Commands | 4/4 | Complete   | 2026-04-01 |
-| 3. Public Appreciation | 2/4 | In Progress|  |
+| 3. Public Appreciation | 3/4 | In Progress|  |
 | 4. Web Application | 0/TBD | Not started | - |
 | 5. Pilot Hardening | 0/TBD | Not started | - |
