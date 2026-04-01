@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-core-bot-commands-01-PLAN.md
-last_updated: "2026-04-01T05:24:23.964Z"
+stopped_at: Completed 02-core-bot-commands-02-PLAN.md
+last_updated: "2026-04-01T05:46:09.946Z"
 last_activity: 2026-04-01
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 7
-  completed_plans: 4
+  completed_plans: 5
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-03-31)
 ## Current Position
 
 Phase: 02 (core-bot-commands) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-04-01
 
@@ -56,6 +56,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01-foundation P02 | 12 | 2 tasks | 13 files |
 | Phase 01-foundation P03 | 9 | 3 tasks | 17 files |
 | Phase 02-core-bot-commands P01 | 4 | 2 tasks | 9 files |
+| Phase 02-core-bot-commands P02 | 3 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -80,6 +81,9 @@ Recent decisions affecting current work:
 - [Phase 02-core-bot-commands]: DATABASE_URL for Prisma CLI resolved from packages/db/prisma/.env for local development
 - [Phase 02-core-bot-commands]: sendDm takes app as parameter (not imported from index.ts) enabling clean unit test injection
 - [Phase 02-core-bot-commands]: PendingCommand.recipientId/recipientName are optional — convert command handlers don't need to provide recipient fields
+- [Phase 02-core-bot-commands]: SendFn typed as Promise<any> to be compatible with Teams SDK send() returning Promise<SentActivity>
+- [Phase 02-core-bot-commands]: executeGive extracted as private function shared by handleGive and handleGroupSelection
+- [Phase 02-core-bot-commands]: Nudge race-condition guard: re-query nudgeSentAt inside setTimeout before sending to prevent double-fire
 
 ### Research Flags (action required before phase planning)
 
@@ -103,6 +107,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-01T05:24:23.961Z
-Stopped at: Completed 02-core-bot-commands-01-PLAN.md
+Last session: 2026-04-01T05:46:09.943Z
+Stopped at: Completed 02-core-bot-commands-02-PLAN.md
 Resume file: None

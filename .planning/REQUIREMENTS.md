@@ -16,12 +16,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Giving
 
-- [ ] **GIVE-01**: User can give briqs to another user via `/give [number] to [person] for [reason]` in Teams
-- [ ] **GIVE-02**: The `for [reason]` field is optional but encouraged via placeholder text "what specifically did they do?"
-- [ ] **GIVE-03**: Giver must have sufficient daily allocation remaining; clear error message if not
+- [x] **GIVE-01**: User can give briqs to another user via `/give [number] to [person] for [reason]` in Teams
+- [x] **GIVE-02**: The `for [reason]` field is optional but encouraged via placeholder text "what specifically did they do?"
+- [x] **GIVE-03**: Giver must have sufficient daily allocation remaining; clear error message if not
 - [x] **GIVE-04**: If giver and recipient share multiple groups, giver is prompted to select which group balance to give from
 - [x] **GIVE-05**: If giver and recipient share only one group, balance selection is automatic (no UI shown)
-- [ ] **GIVE-06**: Recipient receives immediate private DM notification with sender name, briq count, and reason message
+- [x] **GIVE-06**: Recipient receives immediate private DM notification with sender name, briq count, and reason message
 - [x] **GIVE-07**: Variable briq amounts per give (not locked to 1) — monitored for misuse during pilot
 
 ### Praise
@@ -50,7 +50,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **INFO-01**: User can check own received balance and remaining daily allocation via `/status`
 - [ ] **INFO-02**: `/status` shows balance per group if user belongs to multiple groups
 - [ ] **INFO-03**: User can see all available commands with brief descriptions via `/help`
-- [ ] **INFO-04**: Graceful error handling — wrong syntax, unknown user, insufficient balance all return friendly corrections, not cryptic errors
+- [x] **INFO-04**: Graceful error handling — wrong syntax, unknown user, insufficient balance all return friendly corrections, not cryptic errors
 
 ### Community
 
@@ -63,11 +63,11 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Onboarding
 
 - [ ] **ONBD-01**: New user receives a welcome DM from the bot when added to a group — warm, conversational, not a wall of instructions
-- [ ] **ONBD-02**: If user types `/give` without completing the command, bot guides them with a friendly example
-- [ ] **ONBD-03**: After first successful give, user receives a short confirmation ("Done ✓")
-- [ ] **ONBD-04**: First time a user receives a briq, they get a specially crafted warm notification with sender name and reason prominent
-- [ ] **ONBD-05**: 30 seconds after first briq received, a second nudge fires (once, lifetime) mentioning giving and future store
-- [ ] **ONBD-06**: No follow-up reminders, no tutorial sequences beyond the above moments
+- [x] **ONBD-02**: If user types `/give` without completing the command, bot guides them with a friendly example
+- [x] **ONBD-03**: After first successful give, user receives a short confirmation ("Done ✓")
+- [x] **ONBD-04**: First time a user receives a briq, they get a specially crafted warm notification with sender name and reason prominent
+- [x] **ONBD-05**: 30 seconds after first briq received, a second nudge fires (once, lifetime) mentioning giving and future store
+- [x] **ONBD-06**: No follow-up reminders, no tutorial sequences beyond the above moments
 
 ### Admin Panel (Web)
 
@@ -162,24 +162,24 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MGRP-01 | Phase 1 | Complete |
 | MGRP-02 | Phase 1 | Complete |
 | MGRP-03 | Phase 1 | Complete |
-| GIVE-01 | Phase 2 | Pending |
-| GIVE-02 | Phase 2 | Pending |
-| GIVE-03 | Phase 2 | Pending |
+| GIVE-01 | Phase 2 | Complete |
+| GIVE-02 | Phase 2 | Complete |
+| GIVE-03 | Phase 2 | Complete |
 | GIVE-04 | Phase 2 | Complete |
 | GIVE-05 | Phase 2 | Complete |
-| GIVE-06 | Phase 2 | Pending |
+| GIVE-06 | Phase 2 | Complete |
 | GIVE-07 | Phase 2 | Complete |
 | ECON-05 | Phase 2 | Pending |
 | INFO-01 | Phase 2 | Pending |
 | INFO-02 | Phase 2 | Pending |
 | INFO-03 | Phase 2 | Pending |
-| INFO-04 | Phase 2 | Pending |
+| INFO-04 | Phase 2 | Complete |
 | ONBD-01 | Phase 2 | Pending |
-| ONBD-02 | Phase 2 | Pending |
-| ONBD-03 | Phase 2 | Pending |
-| ONBD-04 | Phase 2 | Pending |
-| ONBD-05 | Phase 2 | Pending |
-| ONBD-06 | Phase 2 | Pending |
+| ONBD-02 | Phase 2 | Complete |
+| ONBD-03 | Phase 2 | Complete |
+| ONBD-04 | Phase 2 | Complete |
+| ONBD-05 | Phase 2 | Complete |
+| ONBD-06 | Phase 2 | Complete |
 | PRSE-01 | Phase 3 | Pending |
 | PRSE-02 | Phase 3 | Pending |
 | PRSE-03 | Phase 3 | Pending |
