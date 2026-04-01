@@ -113,7 +113,7 @@ export async function recordAllocation(groupId: string, date: Date): Promise<voi
  *   - expiry entries WHERE actorId=userId (debits — negative amounts)
  *   - convert_in entries WHERE actorId=userId (credits)
  */
-async function computeGiveableBalance(
+export async function computeGiveableBalance(
   tx: Prisma.TransactionClient | typeof prisma,
   userId: string,
   groupId: string,

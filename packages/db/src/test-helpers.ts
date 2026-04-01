@@ -15,6 +15,9 @@ export function getTestPrisma(): PrismaClient {
 
 export async function cleanDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.$transaction([
+    prisma.praiseReaction.deleteMany(),
+    prisma.praiseMessage.deleteMany(),
+    prisma.summaryLog.deleteMany(),
     prisma.ledgerEntry.deleteMany(),
     prisma.groupMembership.deleteMany(),
     prisma.group.deleteMany(),

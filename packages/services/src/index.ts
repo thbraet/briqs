@@ -6,4 +6,5 @@ export {
   runDailyReset,
   checkEconomyInvariant,
 } from './economy';
-export type { GiveData, ConversionData, BalanceResult } from './types';
+export { recordPraiseGive, recordReactionBriq } from './praise';
+export type { GiveData, ConversionData, BalanceResult, PraiseGiveData, ReactionBriqData, ReactionResult } from './types';
