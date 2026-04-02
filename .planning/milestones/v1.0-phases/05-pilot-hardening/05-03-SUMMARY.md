@@ -153,6 +153,17 @@ The following environment variables must be configured for this feature to funct
 - DM health indicator shows in the sidebar on every admin page
 - Pending: actual admin consent validation in production requires the Azure Bot Service app registration to exist with the 3 declared permission scopes
 
+## Self-Check: PASSED
+
+- FOUND: apps/web/lib/consent.ts
+- FOUND: apps/web/app/api/consent/callback/route.ts
+- FOUND: apps/web/app/admin/deployment/actions.ts
+- FOUND: apps/web/app/admin/deployment/page.tsx
+- FOUND: apps/web/app/admin/deployment/connectivity-checker.tsx
+- FOUND commit: 8b34bac (Task 1)
+- FOUND commit: ed4683a (Task 2)
+- FOUND commit: 628649f (docs/metadata)
+
 ---
 *Phase: 05-pilot-hardening*
 *Completed: 2026-04-02*
