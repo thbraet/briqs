@@ -9,21 +9,24 @@
     "build": "tsc --build",
     "test": "vitest run",
     "lint": "tsc --noEmit",
-    "dev": "tsx src/index.ts"
+    "dev": "tsx src/index.ts",
+    "load-test": "tsx src/load-test/bot-load.ts"
   },
   "dependencies": {
-    "@microsoft/teams.apps": "2.0.6",
-    "@microsoft/teams.api": "2.0.6",
-    "@microsoft/teams.cards": "2.0.6",
-    "node-cron": "4.2.1",
-    "dotenv": "^16.0.0",
     "@briqs/db": "workspace:*",
-    "@briqs/services": "workspace:*"
+    "@briqs/services": "workspace:*",
+    "@microsoft/teams.api": "2.0.6",
+    "@microsoft/teams.apps": "2.0.6",
+    "@microsoft/teams.cards": "2.0.6",
+    "dotenv": "^16.0.0",
+    "node-cron": "4.2.1"
   },
   "devDependencies": {
-    "typescript": "6.0.2",
-    "vitest": "4.1.2",
+    "@types/autocannon": "^7.12.7",
+    "@types/node-cron": "^3.0.11",
+    "autocannon": "^8.0.0",
     "tsx": "latest",
-    "@types/node-cron": "^3.0.11"
+    "typescript": "6.0.2",
+    "vitest": "4.1.2"
   }
 }
