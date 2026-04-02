@@ -6,3 +6,5 @@ packages/db/prisma/.env
 packages/db/src/generated/
 *.tsbuildinfo
 .turbo/
+.next/
+.claude/
