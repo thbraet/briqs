@@ -49,7 +49,7 @@ Giving appreciation must be frictionless and spontaneous — if someone deserves
 ## Context
 
 - **Platform philosophy:** Not-for-profit, at-cost billing, full financial transparency. This is a social mission, not a business.
-- **No pilot organisation yet.** Building first, then finding values-aligned organisations to pilot with.
+- **Pilot-ready.** All 5 phases of v1.0 milestone complete. System can be deployed to Railway (bot) and Vercel (web app) with admin consent flow for restrictive tenants. DM failures queue gracefully; smoke tests and load tests ready.
 - **Teams first** because the initial target is corporate teams/departments. Slack and WhatsApp follow in later milestones.
 - **Store deferred** to keep v1 focused on the appreciation loop (give → receive → community warmth). Store adds complexity (fulfilment, budget management, item curation) that can wait.
 - **The "first briq received" moment** is identified as the single most critical UX moment — it converts passive members into active participants. Must feel warm, personal, and slightly surprising.
@@ -95,4 +95,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-01 after Phase 02: Core Bot Commands complete — /give, /status, /convert, /help handlers; install event with welcome DM; multi-group selection; first-briq detection; 99 tests passing*
+*Last updated: 2026-04-02 after Phase 05: Pilot Hardening complete — DM queue fallback, smoke/load tests, admin consent flow, deployment config (Railway + Vercel). All 181 tests passing. v1.0 milestone feature-complete; 3 human UAT items remain (live deployment testing).*
