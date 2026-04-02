@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-04-02T05:03:27.976Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-04-02T05:07:08.452Z"
 last_activity: 2026-04-02
 progress:
   total_phases: 5
   completed_phases: 4
   total_plans: 19
-  completed_plans: 17
+  completed_plans: 18
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-03-31)
 ## Current Position
 
 Phase: 05 (pilot-hardening) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-04-02
 
@@ -68,6 +68,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 04-web-application P04 | 3 | 1 tasks | 7 files |
 | Phase 05-pilot-hardening P01 | 3 | 1 tasks | 5 files |
 | Phase 05-pilot-hardening P02 | 2 | 2 tasks | 7 files |
+| Phase 05-pilot-hardening P03 | 6 | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,8 @@ Recent decisions affecting current work:
 - [Phase 05-pilot-hardening]: Smoke tests use separate SMOKE_DATABASE_URL not DATABASE_URL — prevents accidental production writes through app layer
 - [Phase 05-pilot-hardening]: Load test targets /health not /api/messages — avoids HMAC signature requirement; health is accurate proxy for bot HTTP capacity
 - [Phase 05-pilot-hardening]: fileParallelism: false in smoke vitest config — tests share DB; concurrent runs cause race conditions in idempotency test cleanup
+- [Phase 05-pilot-hardening]: anchor + buttonVariants() for styled links in base-ui (no asChild) — matches Phase 4 decision
+- [Phase 05-pilot-hardening]: Consent callback does not persist consentGrantedAt — schema lacks field; ?consent=success redirect suffices for pilot
 
 ### Research Flags (action required before phase planning)
 
@@ -146,6 +149,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-02T05:03:27.973Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-04-02T05:07:08.449Z
+Stopped at: Completed 05-03-PLAN.md
 Resume file: None
