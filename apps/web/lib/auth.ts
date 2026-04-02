@@ -1,33 +1,27 @@
 import NextAuth from 'next-auth';
-import MicrosoftEntraID from 'next-auth/providers/microsoft-entra-id';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import { prisma } from './prisma';
+import authConfig from './auth.config';
+
+const isDev = process.env.NODE_ENV === 'development';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
   adapter: PrismaAdapter(prisma),
-  providers: [
-    MicrosoftEntraID({
-      clientId: process.env.AZURE_AD_CLIENT_ID!,
-      clientSecret: process.env.AZURE_AD_CLIENT_SECRET!,
-      issuer: process.env.AZURE_AD_TENANT_ID
-        ? `https://login.microsoftonline.com/${process.env.AZURE_AD_TENANT_ID}/v2.0`
-        : undefined,
-      profile(profile) {
-        return {
-          id: profile.oid,  // AAD Object ID = User.id in our schema (D-13)
-          name: profile.name,
-          email: profile.email,
-        };
-      },
-    }),
-  ],
+  session: {
+    // Credentials provider requires JWT strategy (no database session created)
+    // In production with Entra ID only, database strategy is used automatically
+    strategy: isDev ? 'jwt' : 'database',
+  },
   callbacks: {
-    session({ session, user }) {
-      session.user.id = user.id;
+    jwt({ token, user }) {
+      if (user) token.id = user.id;
+      return token;
+    },
+    session({ session, user, token }) {
+      // JWT sessions use token; database sessions use user
+      session.user.id = (user?.id ?? token?.id) as string;
       return session;
     },
-  },
-  pages: {
-    signIn: '/sign-in',
   },
 });
