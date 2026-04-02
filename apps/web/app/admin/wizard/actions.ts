@@ -125,7 +125,8 @@ export async function addMembers(groupId: string, userIds: string[]) {
         where: { id: uid },
         create: {
           id: uid,
-          name: uid, // Placeholder — real name fetched via Graph when available
+          displayName: uid, // Placeholder — real name fetched via Graph when available
+          name: uid,
           email: null,
         },
         update: {},
