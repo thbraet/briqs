@@ -6,7 +6,8 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "turbo run lint",
-    "dev": "turbo run dev"
+    "dev": "turbo run dev",
+    "test:smoke": "vitest run --config vitest.smoke.config.ts"
   },
   "devDependencies": {
     "turbo": "2.9.1",
