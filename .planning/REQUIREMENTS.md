@@ -95,42 +95,42 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SLAK-01 | — | Pending |
-| SLAK-02 | — | Pending |
-| SLAK-03 | — | Pending |
-| SLAK-04 | — | Pending |
-| SLAK-05 | — | Pending |
-| SCMD-01 | — | Pending |
-| SCMD-02 | — | Pending |
-| SCMD-03 | — | Pending |
-| SCMD-04 | — | Pending |
-| SCMD-05 | — | Pending |
-| SCMD-06 | — | Pending |
-| SPRS-01 | — | Pending |
-| SPRS-02 | — | Pending |
-| SPRS-03 | — | Pending |
-| SPRS-04 | — | Pending |
-| SPRS-05 | — | Pending |
-| SPRS-06 | — | Pending |
-| SNOT-01 | — | Pending |
-| SNOT-02 | — | Pending |
-| SNOT-03 | — | Pending |
-| SNOT-04 | — | Pending |
-| SNAT-01 | — | Pending |
-| SNAT-02 | — | Pending |
-| SNAT-03 | — | Pending |
-| SADM-01 | — | Pending |
-| SADM-02 | — | Pending |
-| SADM-03 | — | Pending |
-| DEBT-01 | — | Pending |
-| DEBT-02 | — | Pending |
-| DEBT-03 | — | Pending |
+| SLAK-01 | Phase 6 | Pending |
+| SLAK-02 | Phase 6 | Pending |
+| SLAK-03 | Phase 6 | Pending |
+| SLAK-04 | Phase 7 | Pending |
+| SLAK-05 | Phase 7 | Pending |
+| SCMD-01 | Phase 8 | Pending |
+| SCMD-02 | Phase 8 | Pending |
+| SCMD-03 | Phase 8 | Pending |
+| SCMD-04 | Phase 8 | Pending |
+| SCMD-05 | Phase 8 | Pending |
+| SCMD-06 | Phase 8 | Pending |
+| SPRS-01 | Phase 9 | Pending |
+| SPRS-02 | Phase 9 | Pending |
+| SPRS-03 | Phase 9 | Pending |
+| SPRS-04 | Phase 9 | Pending |
+| SPRS-05 | Phase 9 | Pending |
+| SPRS-06 | Phase 9 | Pending |
+| SNOT-01 | Phase 10 | Pending |
+| SNOT-02 | Phase 10 | Pending |
+| SNOT-03 | Phase 10 | Pending |
+| SNOT-04 | Phase 10 | Pending |
+| SNAT-01 | Phase 12 | Pending |
+| SNAT-02 | Phase 12 | Pending |
+| SNAT-03 | Phase 12 | Pending |
+| SADM-01 | Phase 11 | Pending |
+| SADM-02 | Phase 11 | Pending |
+| SADM-03 | Phase 11 | Pending |
+| DEBT-01 | Phase 6 | Pending |
+| DEBT-02 | Phase 6 | Pending |
+| DEBT-03 | Phase 6 | Pending |
 
 **Coverage:**
 - v2.0 requirements: 30 total
-- Mapped to phases: 0
-- Unmapped: 30 ⚠️
+- Mapped to phases: 30
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-04-02*
-*Last updated: 2026-04-02 after milestone v2.0 scoping*
+*Last updated: 2026-04-02 after roadmap creation (v2.0)*
