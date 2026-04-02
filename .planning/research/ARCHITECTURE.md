@@ -1,435 +1,653 @@
-# Architecture Research
+# Architecture: Slack Bot Integration into Existing Monorepo
 
-**Domain:** Teams bot + companion web app (appreciation/recognition platform)
-**Researched:** 2026-03-31
-**Confidence:** HIGH (Microsoft official documentation), MEDIUM (integration patterns)
+**Domain:** Multi-platform appreciation bot (Teams v1 + Slack v2) with shared economy engine
+**Researched:** 2026-04-02
+**Confidence:** HIGH (direct codebase inspection + official Slack Bolt docs)
 
-## Standard Architecture
+---
 
-### System Overview
+## Context: What Exists in v1.0
+
+The codebase has already achieved a clean separation between platform code and economy code:
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                      Microsoft Teams Client                      │
-│   (slash commands, emoji reactions, DM notifications, cards)    │
-└───────────────────────────┬─────────────────────────────────────┘
-                            │  HTTPS (Activity Protocol)
-                            ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                   Azure Bot Service (Connector)                  │
-│   Auth (JWT), message normalization, channel routing,           │
-│   retry logic, 15-second response window enforcement            │
-└───────────────────────────┬─────────────────────────────────────┘
-                            │  POST /api/messages
-                            ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                        Bot Application                           │
-│                                                                  │
-│  ┌──────────────┐  ┌──────────────┐  ┌────────────────────┐    │
-│  │  Bot Adapter │  │ Activity     │  │  Command Router    │    │
-│  │  (auth/JWT)  │→ │  Handler     │→ │  /give /praise     │    │
-│  └──────────────┘  │  (turn ctx)  │  │  /status /convert  │    │
-│                    └──────┬───────┘  │  /help             │    │
-│                           │          └────────────────────┘    │
-│                    ┌──────┴───────┐                             │
-│                    │  Reaction    │                             │
-│                    │  Handler     │  (reactionsAdded/Removed)  │
-│                    └──────┬───────┘                             │
-│                           │                                     │
-│                    ┌──────┴──────────────────────────────┐     │
-│                    │         Service Layer                │     │
-│                    │  BriqService  │  NotificationService │     │
-│                    │  GroupService │  SchedulerService    │     │
-│                    └──────────────────────────────────────┘     │
-└────────────────────────────┬────────────────────────────────────┘
-                             │
-              ┌──────────────┼──────────────┐
-              ▼              ▼              ▼
-       ┌────────────┐ ┌────────────┐ ┌────────────┐
-       │  Database  │ │  Job Queue │ │  Conv.Ref  │
-       │(PostgreSQL)│ │  (cron/BG) │ │  Store     │
-       └────────────┘ └────────────┘ └────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│                        Web Application                           │
-│                                                                  │
-│  ┌────────────────────┐    ┌────────────────────────────────┐   │
-│  │  Admin Panel       │    │  Personal Stats Dashboard      │   │
-│  │  - Group mgmt      │    │  - Own give/receive history    │   │
-│  │  - User mgmt       │    │  - Balance per group           │   │
-│  │  - Channel config  │    │  - (no comparison data)        │   │
-│  │  - Summary timing  │    │                                │   │
-│  └─────────┬──────────┘    └──────────────┬─────────────────┘   │
-│            └──────────────────────────────┘                     │
-│                            │  REST API calls                     │
-└────────────────────────────┼────────────────────────────────────┘
-                             │
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                       Shared REST API                            │
-│   /api/admin/*  /api/stats/*  /api/groups/*  /api/users/*       │
-│   (same process as bot, or separate service — see below)        │
-└─────────────────────────────────────────────────────────────────┘
+apps/bot/           — Teams-specific: SDK wiring, command handlers, DM delivery, scheduler
+packages/services/  — Platform-agnostic: recordGive, recordConversion, getBalance, recordPraiseGive, recordReactionBriq
+packages/db/        — Prisma schema, migrations, generated client
+packages/api/       — REST API (web app data access)
+apps/web/           — Next.js admin + stats dashboard
 ```
 
-### Component Responsibilities
+The service layer (`@briqs/services`) accepts plain string IDs — it does not know or care whether those IDs are Teams AAD Object IDs or Slack User IDs. This is the key architectural advantage for the v2 integration.
 
-| Component | Responsibility | Typical Implementation |
-|-----------|----------------|------------------------|
-| Azure Bot Service | JWT auth, message relay, channel routing | Managed Azure service — no code |
-| Bot Adapter | Validates incoming requests, manages turn context | Bot Framework SDK / Teams AI SDK |
-| Activity Handler | Routes activity types (message, reaction, install, member events) | `TeamsActivityHandler` subclass |
-| Command Router | Parses `/give`, `/praise`, `/status`, `/convert`, `/help` from message text | Switch on `activity.text` prefix |
-| Reaction Handler | Receives `messageReaction` events (reactionsAdded / reactionsRemoved) | `onReactionsAdded` override |
-| Service Layer | Business logic: briq allocation, balance tracking, group membership | Plain classes/functions, no framework dependency |
-| Notification Service | Sends proactive DMs via stored `ConversationReference` | `adapter.continueConversation()` |
-| Scheduler | Daily allocation reset, summary post, daily community digest | Node cron or external scheduler calling internal endpoint |
-| Database | Persistent state: users, groups, transactions, conversation references | PostgreSQL with an ORM |
-| Conversation Reference Store | Persists `conversationReference` objects per user for proactive DMs | Table in primary database |
-| Shared REST API | Web app data access, admin operations | Express/Fastify routes behind JWT auth |
-| Web App | Admin UI and personal stats SPA | Next.js or similar |
+---
 
-## Recommended Project Structure
+## Recommended Integration Architecture
+
+### Decision: `apps/slack-bot` — Separate App, Shared Packages
+
+Add a new `apps/slack-bot/` entry to the monorepo. Do **not** merge into `apps/bot/`.
+
+**Rationale:**
+- `apps/bot` is wired to `@microsoft/teams.apps` — importing Slack's Bolt SDK into the same process would create a mixed-platform server with no benefit
+- Teams and Slack have different startup lifecycles (Azure Bot Service registration vs Slack OAuth app installation)
+- Separate Railway services allows independent deploys and restarts without affecting the Teams bot
+- Both apps import from `@briqs/services` and `@briqs/db` — the shared economy logic requires zero changes
+
+**Revised monorepo structure:**
 
 ```
 briq/
 ├── apps/
-│   ├── bot/                    # Teams bot application
+│   ├── bot/            — Teams bot (unchanged from v1.0)
+│   ├── slack-bot/      — NEW: Slack bot application
 │   │   ├── src/
-│   │   │   ├── adapter/        # Bot Framework adapter setup
-│   │   │   ├── handlers/       # Activity handlers (commands, reactions, events)
-│   │   │   │   ├── commands/   # /give, /praise, /status, /convert, /help
-│   │   │   │   ├── reactions/  # emoji reaction handler
-│   │   │   │   └── events/     # install, member-added, member-removed
-│   │   │   ├── scheduler/      # cron jobs (daily reset, summary post)
-│   │   │   └── index.ts        # Express server, /api/messages endpoint
-│   │   └── package.json
-│   └── web/                    # Admin + stats web app
-│       ├── src/
-│       │   ├── app/            # Next.js app router
-│       │   │   ├── admin/      # Group/user/channel management pages
-│       │   │   └── stats/      # Personal dashboard pages
-│       │   └── lib/            # API client, auth helpers
-│       └── package.json
+│   │   │   ├── commands/          # /give, /status, /convert, /help, /praise
+│   │   │   ├── events/            # reaction_added, app_home_opened, member_joined
+│   │   │   ├── notifications/     # dm.ts, onboarding.ts (Slack-specific implementations)
+│   │   │   ├── installation/      # installationStore.ts (DB-backed OAuth token storage)
+│   │   │   ├── scheduler/         # Scheduler init (reuses same cron jobs from DB groups)
+│   │   │   └── index.ts           # Bolt App initialization, command/event wiring
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   └── web/            — Next.js web app (needs Slack config UI additions)
 ├── packages/
-│   ├── api/                    # Shared REST API (runs in bot process or standalone)
-│   │   ├── src/
-│   │   │   ├── routes/         # /admin, /stats, /groups, /users
-│   │   │   └── middleware/     # Auth, error handling
-│   │   └── package.json
-│   ├── services/               # Shared business logic
-│   │   ├── src/
-│   │   │   ├── briq.service.ts
-│   │   │   ├── group.service.ts
-│   │   │   ├── notification.service.ts
-│   │   │   └── scheduler.service.ts
-│   │   └── package.json
-│   └── db/                     # Database schema, migrations, queries
-│       ├── src/
-│       │   ├── schema/
-│       │   └── migrations/
-│       └── package.json
-├── turbo.json                  # Turborepo task config
-└── package.json                # Workspace root (pnpm workspaces)
+│   ├── services/       — UNCHANGED: recordGive, recordConversion, getBalance, etc.
+│   ├── db/             — Needs schema migrations (see Schema Changes below)
+│   └── api/            — Minor additions for Slack group config endpoints
 ```
 
-### Structure Rationale
+---
 
-- **apps/bot vs apps/web:** Separate deployable units — bot needs a public HTTPS endpoint; web app can be deployed independently. Shared code stays in packages/.
-- **packages/services/:** Business logic decoupled from both the bot adapter and the HTTP transport. Makes unit testing straightforward and allows the same logic to be called from bot handlers and REST API routes.
-- **packages/db/:** Schema and migration tooling co-located. Both bot and REST API import from this package, preventing schema drift.
-- **packages/api/:** REST API packaged separately so it can run in the same process as the bot (Phase 1, simpler) or be extracted as a separate service later (Phase 3+, independent scaling).
+## System Architecture Diagram (v2.0)
 
-## Architectural Patterns
+```
+┌─────────────────────────────┐   ┌─────────────────────────────┐
+│      Microsoft Teams        │   │         Slack Client        │
+│  (slash commands, reactions,│   │  (slash commands, reactions,│
+│   DMs, Adaptive Cards)      │   │   DMs, Block Kit messages)  │
+└─────────────┬───────────────┘   └──────────────┬──────────────┘
+              │  HTTPS                            │  HTTPS
+              ▼                                   ▼
+┌─────────────────────────┐   ┌─────────────────────────────────┐
+│   Azure Bot Service     │   │      Slack API (Events API)     │
+│   (JWT auth, routing)   │   │      POST /slack/events         │
+└─────────────┬───────────┘   └──────────────┬──────────────────┘
+              │  POST /api/messages           │  POST /slack/events
+              ▼                               ▼
+┌─────────────────────────┐   ┌─────────────────────────────────┐
+│       apps/bot          │   │         apps/slack-bot          │
+│  (Teams SDK v2)         │   │  (Slack Bolt for JS)            │
+│  ┌─────────────────┐    │   │  ┌──────────────────────────┐   │
+│  │ Command handlers│    │   │  │ Command handlers          │   │
+│  │ /give /status   │    │   │  │ /give /status             │   │
+│  │ /convert /help  │    │   │  │ /convert /help            │   │
+│  │ /praise         │    │   │  │ /praise                   │   │
+│  └────────┬────────┘    │   │  └────────────┬─────────────┘   │
+│  ┌────────▼────────┐    │   │  ┌────────────▼─────────────┐   │
+│  │ reaction handler│    │   │  │ reaction_added handler    │   │
+│  │ (messageReaction│    │   │  │ (Events API)              │   │
+│  │  activity)      │    │   │  └────────────┬─────────────┘   │
+│  └────────┬────────┘    │   │  ┌────────────▼─────────────┐   │
+│           │             │   │  │ installationStore         │   │
+│           │             │   │  │ (DB-backed OAuth tokens)  │   │
+│           │             │   │  └────────────┬─────────────┘   │
+└───────────┼─────────────┘   └───────────────┼─────────────────┘
+            │                                  │
+            └──────────────┬───────────────────┘
+                           │  Direct function calls
+                           ▼
+            ┌──────────────────────────────────┐
+            │         @briqs/services           │
+            │  (platform-agnostic economy)      │
+            │  recordGive, recordConversion,    │
+            │  recordPraiseGive, getBalance,    │
+            │  recordReactionBriq, etc.         │
+            └──────────────┬───────────────────┘
+                           │  Prisma ORM
+                           ▼
+            ┌──────────────────────────────────┐
+            │         @briqs/db (PostgreSQL)    │
+            │  Users, Groups, LedgerEntries,    │
+            │  GroupMemberships, PraiseMessages,│
+            │  SlackInstallations, etc.         │
+            └──────────────────────────────────┘
+```
 
-### Pattern 1: Conversation Reference Store for Proactive Messaging
+---
 
-**What:** When a bot turn fires (any incoming activity), capture and persist the `ConversationReference` object for that user. Later, use `adapter.continueConversation(ref, callback)` to send a DM without any active turn.
+## User Identity Mapping — The Core Problem
 
-**When to use:** All DM notifications (briq-received, praise settlement, onboarding nudges, threshold alerts). Required for any bot-initiated message.
+### Current v1.0 State
 
-**Trade-offs:** Must capture the reference during an initial interaction — the bot cannot DM a user who has never interacted with it. Proactive install via Microsoft Graph is the escape hatch but requires admin-level Graph permissions.
+`User.id` (primary key) is set directly to the Teams AAD Object ID (e.g. `"29:9a2e7BgFqeN2...UQpiXg"`). This is baked into every LedgerEntry (`actorId`, `recipientId`), GroupMembership, PraiseMessage, UserConversation, PendingMessage, Account, and Session.
 
-**Example:**
-```typescript
-// Capture during any turn (install, first command, etc.)
-async onMembersAdded(context: TurnContext, next: () => Promise<void>) {
-  for (const member of context.activity.membersAdded) {
-    if (member.id !== context.activity.recipient.id) {
-      const ref = TurnContext.getConversationReference(context.activity);
-      await conversationRefStore.upsert(member.id, ref);
-    }
-  }
-  await next();
+### The Problem
+
+A Slack user ID (`"U0G9QF9C6"`) is a completely different identifier with no programmatic mapping to a Teams AAD Object ID. They are issued independently and cannot be correlated without user action.
+
+### Options Evaluated
+
+**Option A: Use email as the canonical identity** (RECOMMENDED)
+- The web app already uses Auth.js v5 with Microsoft Entra ID — the `User.email` field exists and has a unique constraint
+- When a Slack group admin installs the bot, Briq can request `users:read.email` scope and call `users.info` to get the Slack user's email
+- The web app admin workflow can pre-provision members by email (this already exists conceptually in the admin wizard)
+- On first Slack command, look up `User` by email and associate the Slack user ID
+
+**Option B: Separate User records per platform** (REJECTED)
+- Creates two User records for the same human; economy becomes incoherent (two separate balance histories)
+- A person giving briqs on Teams and receiving on Slack would be invisible to each other
+- Breaks cross-platform group membership entirely
+
+**Option C: Require platform-agnostic ID from the start** (TOO LATE — v1.0 shipped)
+- Would require a full migration of User.id from AAD Object IDs to CUID
+- High migration risk on a live system; not worth the disruption for v2
+
+### Recommended Approach: Email-Based Identity Bridge
+
+The `User` table already has `email String? @unique`. The identity bridge works as follows:
+
+1. **Admin provisions members with emails** via the web app (this is how group admin workflow works today — admin adds users by searching the tenant directory, which returns email)
+2. **On first Slack interaction**, look up the user by Slack user ID in a new `UserPlatformId` table
+3. **If not found**, call Slack's `users.info` API with `users:read.email` scope to get the user's email, then find the matching `User` by email and create a `UserPlatformId` record linking them
+4. **All subsequent Slack calls** use `UserPlatformId` to resolve the canonical `User.id`
+
+This preserves the existing `User.id` as the canonical identifier while adding a side table for platform-specific ID resolution.
+
+---
+
+## Schema Changes Required
+
+### New Table: `UserPlatformId`
+
+```prisma
+model UserPlatformId {
+  id         String       @id @default(cuid())
+  userId     String       // FK → User.id (canonical identity)
+  platform   Platform     // "teams" | "slack"
+  platformId String       // Platform-specific user ID
+  teamId     String?      // Slack workspace ID (team_id) or Teams tenant ID
+  createdAt  DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([platform, platformId])     // One canonical user per platform ID
+  @@unique([userId, platform])         // One platform ID per user per platform
+  @@map("user_platform_ids")
 }
 
-// Send proactive DM later
-async function notifyRecipient(userId: string, message: string) {
-  const ref = await conversationRefStore.get(userId);
-  await adapter.continueConversation(ref, async (ctx) => {
-    await ctx.sendActivity(message);
-  });
+enum Platform {
+  teams
+  slack
 }
 ```
 
-### Pattern 2: Activity-Based Command Dispatch
-
-**What:** Rather than a heavyweight conversation dialog framework, match the incoming `activity.text` against a command prefix table and dispatch to a typed command handler function. Commands are stateless request-response.
-
-**When to use:** `/give`, `/status`, `/convert`, `/help`. All Briq commands fit the single-turn pattern Teams recommends ("Support 6 or fewer frequent commands"). Multi-turn dialogs are explicitly discouraged by Microsoft Teams UX guidance.
-
-**Trade-offs:** Simple and fast. Does not support complex back-and-forth state machines, but Briq does not need them. The `/give` command takes all arguments inline (`/give @user 5 great work`).
-
-**Example:**
+**Usage:** When a Slack command arrives with `user_id: "U0G9QF9C6"`, the bot calls:
 ```typescript
-this.onMessage(async (context, next) => {
-  const text = context.activity.text?.trim() ?? '';
-  if (text.startsWith('/give')) return handleGive(context, text);
-  if (text.startsWith('/praise')) return handlePraise(context, text);
-  if (text.startsWith('/status')) return handleStatus(context, text);
-  if (text.startsWith('/convert')) return handleConvert(context, text);
-  if (text.startsWith('/help')) return handleHelp(context, text);
-  await next();
+const platformId = await prisma.userPlatformId.findUnique({
+  where: { platform_platformId: { platform: 'slack', platformId: slackUserId } }
+});
+// If found: use platformId.userId as the canonical userId for all service calls
+// If not found: trigger email-based lookup and create the record
+```
+
+### Modified Table: `UserConversation` → `UserConversation` (extended, or replaced)
+
+Currently `UserConversation` holds a Teams-specific `conversationId`. For Slack, the equivalent is the Slack user ID itself — `conversations.open({ users: slackUserId })` dynamically opens or returns the DM channel on each send, so there is no need to persist a Slack conversation reference.
+
+**Option A: Add platform column** (RECOMMENDED — simpler migration)
+
+```prisma
+model UserConversation {
+  id             String   @id @default(cuid())
+  userId         String   @unique                   // FK → User.id
+  platform       Platform @default(teams)           // NEW: teams | slack
+  conversationId String   // Teams: 1:1 conversation ID; Slack: Slack user ID (used with conversations.open)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("user_conversations")
+}
+```
+
+Note: The `@@unique([userId])` constraint must change to `@@unique([userId, platform])` to allow one record per user per platform.
+
+**Option B: Separate `SlackConversation` table** (more surgical, avoids touching existing Teams records)
+
+For Slack, since `conversations.open` is stateless (no reference needed), storing the Slack user ID itself in a separate table works and avoids the migration entirely.
+
+```prisma
+model SlackConversation {
+  id          String   @id @default(cuid())
+  userId      String   @unique    // FK → User.id
+  slackUserId String              // Slack user ID — passed to conversations.open per send
+  workspaceId String              // Slack team_id
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("slack_conversations")
+}
+```
+
+Recommendation: **Option B** — separate table avoids touching the Teams UserConversation records, lower migration risk.
+
+### Modified Table: `Organisation`
+
+Currently `Organisation.tenantId` stores an Azure AD tenant ID (unique). Slack workspaces need their own identifier (`team_id`). Options:
+
+**Option A: Make tenantId nullable, add slackTeamId column**
+
+```prisma
+model Organisation {
+  id           String   @id @default(cuid())
+  name         String
+  tenantId     String?  @unique  // Azure AD tenant ID (Teams orgs)
+  slackTeamId  String?  @unique  // Slack workspace team_id (Slack orgs)
+  createdAt    DateTime @default(now())
+  groups       Group[]
+}
+```
+
+This allows a single Organisation to represent either a Teams tenant, a Slack workspace, or both (if the same company uses both platforms).
+
+### New Table: `SlackInstallation`
+
+Slack OAuth installations produce a workspace-scoped bot token (`xoxb-...`). This must be persisted to PostgreSQL — Bolt requires a custom `installationStore` for production multi-workspace apps.
+
+```prisma
+model SlackInstallation {
+  id               String   @id @default(cuid())
+  teamId           String   @unique              // Slack workspace team_id
+  teamName         String?
+  botToken         String                        // xoxb-... (workspace bot token)
+  botUserId        String                        // Bot's Slack user ID
+  appId            String
+  enterpriseId     String?                       // Set for Enterprise Grid orgs
+  installedByUserId String?                      // Slack user ID who installed
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("slack_installations")
+}
+```
+
+### Modified Table: `PraiseMessage`
+
+The field `teamsMessageId String @unique` is Teams-specific. For Slack praise messages, the identifier is a `ts` (timestamp string, e.g. `"1360782400.498405"`) + channel ID.
+
+**Migration approach:** Rename `teamsMessageId` to `platformMessageId` and add a `platform` column.
+
+```prisma
+model PraiseMessage {
+  id                    String    @id @default(cuid())
+  platformMessageId     String    // Renamed from teamsMessageId
+  platform              Platform  @default(teams)        // NEW
+  groupId               String
+  initiatorId           String
+  recipientId           String
+  reason                String?
+  channelConversationId String
+  windowClosesAt        DateTime
+  settledAt             DateTime?
+  createdAt             DateTime  @default(now())
+
+  group     Group            @relation(fields: [groupId], references: [id])
+  reactions PraiseReaction[]
+
+  @@unique([platform, platformMessageId])   // Cross-platform uniqueness
+  @@index([windowClosesAt, settledAt])
+  @@map("praise_messages")
+}
+```
+
+---
+
+## Cross-Platform Group Membership
+
+### Model: Groups are Platform-Agnostic, But Scoped to an Organisation
+
+A `Group` belongs to an `Organisation`. An `Organisation` maps to a Teams tenant or a Slack workspace (or both if the company uses both). A `User` can be a member of groups from either platform.
+
+The economy is group-scoped, not platform-scoped. If a user gives a briq in a Teams group and a Slack group, those are separate group economies. There is no cross-platform briq balance by design — economy invariants are per-group.
+
+### Cross-Platform User in the Same Group
+
+It is possible (but edge-case) for an admin to create one Group that includes both Teams and Slack users. The economy would work correctly since all service calls use the canonical `User.id`. However, notifications would split: Teams users receive DMs via the Teams bot; Slack users receive DMs via the Slack bot. The notification service in each bot must check the user's platform and route accordingly.
+
+**Recommendation for v2.0:** Keep groups platform-separated. One Group = one platform. A Slack workspace gets its own Groups; Teams tenants keep their existing Groups. This avoids cross-platform notification routing complexity and keeps admin UX simple. The web app can display groups by platform with a platform badge.
+
+### Group-to-Platform Binding
+
+Add a `platform` field to `Group`:
+
+```prisma
+model Group {
+  // ... existing fields ...
+  platform  Platform  @default(teams)   // NEW: "teams" | "slack"
+  // ...
+}
+```
+
+This allows the admin panel to filter/display groups by platform and prevents accidental cross-platform group confusion.
+
+---
+
+## Deployment Model
+
+### Recommendation: Separate Railway Service
+
+`apps/slack-bot` deploys as a separate Railway service alongside the existing `apps/bot` service.
+
+**Rationale:**
+- Slack bot needs a public HTTPS endpoint for Slack's Events API (same as Teams needing an endpoint for Azure Bot Service)
+- Separate deploys mean the Teams bot never goes down during Slack bot updates
+- Both services connect to the same PostgreSQL database — Slack bot uses the same Prisma client
+- Railway supports multiple services per project; costs are additive but both are small Node processes
+
+**Slack HTTP vs Socket Mode:** Use HTTP mode (not Socket Mode) for production. Socket Mode is simpler for local development (no public URL needed) but Slack recommends HTTP for distributed apps. The Railway deployment already provides the public HTTPS endpoint. Use Socket Mode in development (matches how Teams bot uses dev tunnels locally).
+
+**Port configuration:**
+
+```
+apps/bot:       PORT=3978  HEALTH_PORT=3979
+apps/slack-bot: PORT=3980  HEALTH_PORT=3981  (or separate Railway service, separate domain)
+```
+
+---
+
+## Slack Bot Component Architecture
+
+### Command Handler Signatures (Bolt vs Teams SDK)
+
+Bolt slash command handlers receive a structured `command` object rather than an `activity` object:
+
+```typescript
+// Teams pattern (existing)
+app.on('message', async ({ activity, send }) => {
+  const userId = activity.from.id;
+  const text = activity.text.trim();
+});
+
+// Slack pattern (new)
+app.command('/give', async ({ command, ack, respond, client }) => {
+  await ack(); // Must ack within 3 seconds
+  const slackUserId = command.user_id;
+  const workspaceId = command.team_id;
+  const text = command.text; // Everything after "/give"
+  // Resolve canonical userId via UserPlatformId lookup
+  const canonicalUserId = await resolveCanonicalUserId(slackUserId, workspaceId, client);
+  // Then call @briqs/services with canonicalUserId
 });
 ```
 
-### Pattern 3: Reaction-Tracked Praise Messages
+**Critical difference:** Slack requires `ack()` within 3 seconds. All expensive operations (DB queries, service calls) must happen after `ack()`. Use `respond()` to send a follow-up message after the initial ack.
 
-**What:** When `/praise` posts a message to a channel, store the `activityId` of that message. When `messageReaction` events arrive referencing that `activityId`, look up the associated praise record and credit the praised user.
+### DM Delivery Pattern (Slack)
 
-**When to use:** The `/praise` flow — reactions give 1 briq each.
+Slack DMs are stateless — no conversation reference needs to be stored. The pattern:
 
-**Trade-offs:** Reaction events only fire for messages sent by the bot. The praise message must be sent by the bot (not the user) for reactions to trigger events. This is the correct design — post praise as a bot card, bot receives all reaction events.
-
-**Example:**
 ```typescript
-// Store the bot message ID when posting praise
-const sentActivity = await context.sendActivity(praiseCard);
-await praiseStore.create({ id: praise.id, messageActivityId: sentActivity.id });
-
-// Handle reactions
-this.onReactionsAdded(async (context, next) => {
-  const messageId = context.activity.replyToId;
-  const praise = await praiseStore.findByMessageId(messageId);
-  if (praise) {
-    await briqService.grantReactionBriq(praise.recipientId, context.activity.from.id);
-  }
-  await next();
-});
+async function sendSlackDm(client: WebClient, slackUserId: string, text: string): Promise<void> {
+  // conversations.open creates or returns the existing DM channel
+  const { channel } = await client.conversations.open({ users: slackUserId });
+  await client.chat.postMessage({ channel: channel.id, text });
+}
 ```
 
-### Pattern 4: Scheduled Jobs via Internal HTTP Trigger
+This replaces the Teams pattern of storing a `UserConversation` and calling `adapter.continueConversation()`. The `SlackConversation` table stores the Slack user ID for notification lookups, but the DM channel is always opened dynamically.
 
-**What:** Use a cron library (e.g., `node-cron`) to call an internal endpoint or service function on a schedule. The daily allocation reset, community summary digest, and store-threshold checks all run on schedules.
+### Reaction Handling (Slack)
 
-**When to use:** Any time-triggered operation: daily briq allocation refresh, daily anonymous summary post, delayed onboarding nudge.
+Unlike Teams (where reactions only fire for bot-authored messages), Slack's `reaction_added` event fires for any message the bot is subscribed to see. The event provides:
 
-**Trade-offs:** In a single-process deployment this is straightforward. In a multi-instance deployment, a job lock (using the database or a distributed lock) is needed to prevent duplicate execution.
+- `event.user` — who reacted (reactor's Slack user ID)
+- `event.item.ts` — timestamp of the reacted message (used as the message identifier)
+- `event.item.channel` — channel ID
+- `event.item_user` — author of the reacted-to message (may be absent for webhook/bot messages)
 
-## Data Flow
+For praise reactions, look up `PraiseMessage` by `{ platform: 'slack', platformMessageId: event.item.ts }` (the Bolt-posted praise card's timestamp, stored at card creation).
 
-### /give Command Flow
+**Scope requirement:** `reactions:read` must be in the Slack app's OAuth scopes.
 
-```
-User types /give @Alice 3 great work
-    ↓
-Teams → Azure Bot Service → POST /api/messages
-    ↓
-Activity Handler → Command Router (matches /give)
-    ↓
-GiveHandler.parse(text) → { recipientId, amount, reason }
-    ↓
-BriqService.give(senderId, recipientId, amount, reason)
-    ├── Check sender daily balance (DB read)
-    ├── Deduct from sender allocation (DB write)
-    ├── Credit recipient received balance (DB write)
-    └── Log transaction (DB write)
-    ↓
-NotificationService.notifyRecipient(recipientId, message)
-    ↓
-adapter.continueConversation(storedRef, sendDM)
-    ↓
-Bot → Azure Bot Service → Microsoft Teams → DM to Alice
-    ↓
-Bot responds to sender: confirmation message in chat
+### Praise Card Format (Slack)
+
+Teams uses Adaptive Cards. Slack uses Block Kit. The praise card must be rebuilt using Slack's Block Kit JSON format — `@microsoft/teams.cards` does not apply.
+
+```typescript
+// Slack Block Kit praise card
+const blocks = [
+  { type: 'section', text: { type: 'mrkdwn', text: `*${emoji} ${recipientName} received praise*` } },
+  { type: 'section', text: { type: 'mrkdwn', text: parsed.reason } },
+  { type: 'context', elements: [{ type: 'mrkdwn', text: `— from ${initiatorName}` }] },
+  { type: 'divider' },
+  { type: 'context', elements: [{ type: 'mrkdwn', text: `React to give ${recipientName} a briq ${emoji}` }] },
+];
 ```
 
-### /praise Reaction Flow
+---
+
+## Data Flow Differences: Teams vs Slack
+
+### /give Command Flow Comparison
 
 ```
-User types /praise @Bob for the team
-    ↓
-PraiseHandler posts Adaptive Card to channel
-    ↓
-DB: praise record { id, recipientId, messageActivityId }
-    ↓
-Team members add emoji reactions to the praise message
-    ↓
-Teams → Azure Bot Service → messageReaction activity → POST /api/messages
-    ↓
-ReactionHandler.onReactionsAdded(context)
-    ↓
-Look up praise by context.activity.replyToId
-    ↓
-BriqService.grantReactionBriq(recipientId, reactorId)
-    ↓
-DB: decrement reactor daily allocation, credit recipient
-    ↓
-(On praise settlement): NotificationService.notifyRecipient(recipient, summary)
+Teams flow:
+  activity.from.id  = AAD Object ID  → used directly as senderId/recipientId
+  mention entity    = { mentioned: { id: AAD Object ID, name: string } }
+  recipient resolve = via activity.entities (mention entities in message)
+
+Slack flow:
+  command.user_id   = Slack User ID  → resolve to canonical User.id via UserPlatformId
+  @mention in text  = "<@U123ABC456>" format → extract Slack User ID, resolve to canonical User.id
+  recipient resolve = parse "<@...>" from command.text, call users.info if displayName needed
 ```
 
-### Daily Allocation Reset Flow
+### Proactive DM Delivery Comparison
 
 ```
-Cron trigger (midnight or configured time)
-    ↓
-SchedulerService.resetDailyAllocations()
-    ↓
-DB: for each user, set daily_allocation = X (configured per group)
-    ↓
-(Daily summary job): aggregate anonymised giving activity
-    ↓
-BotService.postSummary(groupChannelId, summaryCard)
-    ↓
-Azure Bot Service → Team's configured summary channel
+Teams:
+  Store conversationId at install time → use adapter.continueConversation(ref)
+  Fallback: queue in PendingMessage, flush on next interaction
+
+Slack:
+  No reference needed → call conversations.open({ users: slackUserId }) per send
+  No pending queue needed (conversations.open always succeeds if the bot is installed)
+  Exception: if user has DMs with the bot blocked → log + skip
 ```
 
-### Web App Admin Flow
+### Scheduler Integration
+
+The scheduler lives in `apps/bot` and manages daily resets and community summaries. The Slack bot needs to either:
+
+**Option A (Recommended): Shared scheduler in apps/bot**
+- The existing `apps/bot` scheduler already processes all groups via DB (platform-agnostic group IDs)
+- Add a `platform` discriminator: when posting the daily community summary, the scheduler looks at `group.platform` and calls the appropriate bot's `postSummary` function
+- This requires the Teams bot process to be able to call the Slack bot's send function, which violates the process boundary
+
+**Option B (Recommended): Duplicate scheduler in apps/slack-bot**
+- `apps/slack-bot` runs its own scheduler on startup, loading only groups where `platform = 'slack'`
+- The existing `apps/bot` scheduler loads only groups where `platform = 'teams'` (add filter)
+- Each scheduler is responsible only for its platform's groups
+- No cross-process communication needed
+
+Option B is cleaner. Add a `where: { active: true, platform: 'teams' }` filter to `apps/bot`'s `initScheduler` and add a mirror in `apps/slack-bot`.
+
+---
+
+## Modified vs New Components
+
+### Components Unchanged (zero modification needed)
+
+| Component | Location | Why Unchanged |
+|-----------|----------|---------------|
+| `recordGive` | `packages/services/src/ledger.ts` | Platform-agnostic — takes canonical userId strings |
+| `recordConversion` | `packages/services/src/ledger.ts` | Same |
+| `recordPraiseGive` | `packages/services/src/praise.ts` | Same |
+| `recordReactionBriq` | `packages/services/src/praise.ts` | Same |
+| `getBalance`, `getGiveableBalance`, `getReceivedBalance` | `packages/services/src/economy.ts` | Same |
+| `runDailyReset` | `packages/services/src/economy.ts` | Same |
+| Economy invariant | `packages/services/src/economy.ts` | Same |
+
+### Components Modified
+
+| Component | Location | Change Needed |
+|-----------|----------|---------------|
+| `apps/bot/src/scheduler/index.ts` | `apps/bot` | Add `platform: 'teams'` filter to group query |
+| `packages/db/prisma/schema.prisma` | `packages/db` | Add UserPlatformId, SlackInstallation, SlackConversation models; add `platform` field to Group and PraiseMessage |
+| `apps/web/` (admin panel) | `apps/web` | Add Slack workspace configuration UI, platform badge on group list, Slack OAuth app installation flow |
+| `packages/api/` | `packages/api` | Add endpoints for Slack group config, installation status |
+
+### New Components (net-new)
+
+| Component | Location | What It Does |
+|-----------|----------|--------------|
+| `apps/slack-bot/src/index.ts` | `apps/slack-bot` | Bolt App initialization, command/event wiring |
+| `apps/slack-bot/src/commands/give.ts` | `apps/slack-bot` | Slack `/give` handler |
+| `apps/slack-bot/src/commands/status.ts` | `apps/slack-bot` | Slack `/status` handler |
+| `apps/slack-bot/src/commands/convert.ts` | `apps/slack-bot` | Slack `/convert` handler |
+| `apps/slack-bot/src/commands/help.ts` | `apps/slack-bot` | Slack `/help` handler |
+| `apps/slack-bot/src/commands/praise.ts` | `apps/slack-bot` | Slack `/praise` handler + Block Kit card |
+| `apps/slack-bot/src/events/reaction.ts` | `apps/slack-bot` | `reaction_added` event handler → maps to `recordReactionBriq` |
+| `apps/slack-bot/src/events/member_joined.ts` | `apps/slack-bot` | `member_joined_channel` event for onboarding DM |
+| `apps/slack-bot/src/notifications/dm.ts` | `apps/slack-bot` | `sendSlackDm(client, slackUserId, text)` via `conversations.open` |
+| `apps/slack-bot/src/notifications/onboarding.ts` | `apps/slack-bot` | Welcome DM on first group interaction |
+| `apps/slack-bot/src/installation/store.ts` | `apps/slack-bot` | Bolt `installationStore` backed by `SlackInstallation` table |
+| `apps/slack-bot/src/identity/resolve.ts` | `apps/slack-bot` | `resolveCanonicalUserId(slackUserId, teamId, client)` — email bridge |
+| `apps/slack-bot/src/scheduler/index.ts` | `apps/slack-bot` | Load Slack-platform groups and register cron jobs |
+
+---
+
+## Suggested Build Order
+
+Dependencies drive the order: schema before services (but services don't change), schema before Slack bot, identity bridge before any command handler.
 
 ```
-Admin loads web app → authenticates (SSO or credentials)
-    ↓
-Browser → REST API /api/admin/groups (GET)
-    ↓
-GroupService.listGroups(adminId) → DB query
-    ↓
-Admin creates/updates group → REST API /api/admin/groups (POST/PATCH)
-    ↓
-GroupService.upsertGroup(data) → DB write
-    ↓
-Admin configures channel → REST API /api/admin/groups/:id/channels
-    ↓
-DB write: group_channels table
+1. Schema migration (packages/db)
+   ├── Add UserPlatformId model
+   ├── Add SlackInstallation model
+   ├── Add SlackConversation model
+   ├── Add platform field to Group
+   └── Rename teamsMessageId → platformMessageId + add platform to PraiseMessage
+
+2. Platform filter in Teams scheduler (apps/bot)
+   └── Add platform: 'teams' filter to prevent Slack groups being scheduled by wrong bot
+       (Required before any Slack groups exist, to prevent future collisions)
+
+3. Slack bot skeleton (apps/slack-bot)
+   ├── Bolt App initialization with Express HTTP receiver
+   ├── installationStore wired to SlackInstallation table
+   └── Health check endpoint (mirrors apps/bot pattern)
+
+4. Identity resolution layer (apps/slack-bot/src/identity/resolve.ts)
+   ├── resolveCanonicalUserId(slackUserId, teamId, client)
+   │   — lookup UserPlatformId, fallback to email bridge via users.info
+   └── createSlackUserLink(slackUserId, teamId, email, client)
+       — creates UserPlatformId record, falls back to displayName creation if needed
+
+5. Core commands (apps/slack-bot/src/commands/)
+   ├── /status — simplest: just calls getBalance, no identity side effects
+   ├── /help — static text, no DB interaction
+   ├── /give — requires identity resolution for sender + recipient
+   └── /convert — requires identity resolution for sender
+
+6. DM notification layer (apps/slack-bot/src/notifications/dm.ts)
+   └── sendSlackDm — used by /give, /praise, onboarding
+
+7. Praise command + reactions (apps/slack-bot/src/commands/praise.ts + events/reaction.ts)
+   ├── /praise — Block Kit card, PraiseMessage creation
+   └── reaction_added — map ts to PraiseMessage, call recordReactionBriq
+
+8. Onboarding (apps/slack-bot/src/notifications/onboarding.ts + events/member_joined.ts)
+   └── Welcome DM on first interaction or member_joined_channel event
+
+9. Scheduler for Slack groups (apps/slack-bot/src/scheduler/)
+   └── Daily reset + community summary for platform: 'slack' groups
+
+10. Slack OAuth installation flow (admin web app)
+    ├── "Add to Slack" button in group wizard
+    ├── OAuth callback handler → stores SlackInstallation via installationStore
+    └── Platform badge on group list view
+
+11. Smoke tests (apps/slack-bot/tests/)
+    └── Mirror the Teams bot smoke test patterns, adapted for Bolt
 ```
 
-### Personal Stats Flow
+---
 
-```
-User visits web app → authenticates
-    ↓
-Browser → REST API /api/stats/me (GET)
-    ↓
-StatsService.getUserStats(userId) →
-    DB: transactions WHERE user_id = userId (own rows only)
-    ↓
-Response: { given: [...], received: [...], balances: { groupId: balance } }
-    ↓
-Web app renders personal dashboard
-```
+## Integration Points Summary
 
-## Scaling Considerations
+| Integration Point | New or Modified | Description |
+|------------------|-----------------|-------------|
+| `packages/db` schema | Modified | 5 changes: UserPlatformId, SlackInstallation, SlackConversation (new); platform on Group + PraiseMessage (modified) |
+| `@briqs/services` | Unchanged | Service layer accepts canonical User.id strings — no awareness of platform |
+| `apps/bot` scheduler | Modified | Add `platform: 'teams'` filter to group loading |
+| `apps/slack-bot` | New (entire app) | Bolt-based Slack bot with all v1 command parity |
+| `apps/web` admin | Modified | Slack configuration UI, "Add to Slack" OAuth flow |
+| `packages/api` | Minor additions | Slack group config endpoints |
+| Railway deployment | New service | `apps/slack-bot` as a second Railway service in the same project |
 
-| Scale | Architecture Adjustments |
-|-------|--------------------------|
-| 0-500 users | Single Node.js process hosting bot + REST API. PostgreSQL on same server or managed instance. Cron runs in-process. |
-| 500-10k users | Extract REST API to separate process (already structured for this). Move cron to separate worker process or hosted scheduler. Add connection pooling (pgBouncer or Prisma connection pool). |
-| 10k+ users | Horizontal scaling of bot and API processes. Redis for conversation reference store (faster than DB for high-frequency lookups). Distributed cron lock. Read replicas for stats queries. |
+---
 
-### Scaling Priorities
+## Confidence Assessment
 
-1. **First bottleneck: conversation reference lookups.** Every proactive DM requires a DB lookup. Extract to Redis cache at ~1k+ active users.
-2. **Second bottleneck: daily reset transaction volume.** Resetting all user allocations in a single transaction blocks. Move to batched updates with a queue at scale.
+| Area | Confidence | Notes |
+|------|------------|-------|
+| Monorepo structure (separate app) | HIGH | Direct codebase inspection confirms clean separation at packages/ boundary |
+| Service layer unchanged | HIGH | Services use plain string IDs — verified by reading all service signatures |
+| UserPlatformId approach | HIGH | Standard multi-platform identity bridge pattern; `User.email @unique` constraint already exists |
+| SlackInstallation table | HIGH | Bolt official docs require custom installationStore for production; DB-backed is the documented pattern |
+| Slack DM via conversations.open | HIGH | Official Slack API docs confirm stateless open + post pattern |
+| reaction_added event payload | HIGH | Official Slack docs confirm `event.item.ts` as message identifier |
+| Separate scheduler per platform | MEDIUM | Inferred from current scheduler code reading; no official Slack guidance on this specific pattern |
+| Block Kit praise card | MEDIUM | Block Kit format verified against Slack docs; specific card layout needs UX review |
+| Email-based identity bridge | MEDIUM | Pattern is standard but requires `users:read.email` scope; some enterprise Slack workspaces restrict email visibility |
 
-## Anti-Patterns
+---
 
-### Anti-Pattern 1: Storing Conversation References Only in Memory
+## Anti-Patterns to Avoid
 
-**What people do:** Use an in-memory `ConcurrentDictionary` (common in Microsoft samples) to hold conversation references.
+### Anti-Pattern 1: Merging Slack into apps/bot
 
-**Why it's wrong:** Process restart loses all references — the bot can no longer DM any user. Any multi-instance deployment loses references held by other instances.
+Running Teams SDK and Slack Bolt in the same process creates conflicting HTTP servers, shared startup state, and mutually incompatible SDKs. Do not import `@slack/bolt` into `apps/bot`.
 
-**Do this instead:** Persist conversation references to the database on capture. Upsert on every turn so they stay fresh (serviceUrl can change).
+### Anti-Pattern 2: Storing Slack Bot Tokens in Environment Variables Only
 
-### Anti-Pattern 2: Bot-Owned Business Logic Inside Activity Handlers
+Bolt OAuth multi-workspace installations issue one bot token per workspace installation. If you only support single-workspace (hardcoded token in env vars), the app breaks when installed to a second workspace. Use the database-backed `installationStore` from the start.
 
-**What people do:** Write database queries and business rules directly inside the `onMessage` handler function.
+### Anti-Pattern 3: Using Slack User IDs Directly as User.id
 
-**Why it's wrong:** Handlers become untestable, duplicate code spreads across handlers, and the web app REST API cannot share the same logic.
+Slack user IDs are workspace-scoped and distinct from Teams AAD Object IDs. Storing `U0G9QF9C6` as `User.id` would create a second user record for a person who exists in Teams. The `UserPlatformId` bridge table is mandatory.
 
-**Do this instead:** Handlers are thin — they parse context, call a service method, and format the response. All business rules live in the service layer.
+### Anti-Pattern 4: Relying on item_user in reaction_added for Praise Lookup
 
-### Anti-Pattern 3: Using Multi-Turn Dialogs for Commands
+`item_user` may be absent for bot-authored messages in some Slack configurations. Always look up the `PraiseMessage` by `{ platform: 'slack', platformMessageId: event.item.ts }` from the database — never trust `item_user` as the lookup key.
 
-**What people do:** Implement a waterfall dialog to collect `/give` arguments step by step ("Who do you want to give to?" → "How many?" → "Reason?").
+### Anti-Pattern 5: Socket Mode in Production
 
-**Why it's wrong:** Multi-turn state is complex, error-prone, and creates a slow experience. Microsoft's own UX guidance states "multi-turn experiences in chat" are a Teams anti-pattern. Briq's core value is frictionless giving.
+Socket Mode bypasses the public HTTPS endpoint requirement, which is fine locally but adds a persistent WebSocket dependency in production. Railway already provides the HTTPS endpoint. Use HTTP mode (Events API) in production with Socket Mode only for local development.
 
-**Do this instead:** Require all arguments inline (`/give @Alice 3 great teamwork`) and return a helpful error card if arguments are missing.
+### Anti-Pattern 6: Shared Scheduler Across Bot Processes
 
-### Anti-Pattern 4: Reaction Events on User-Sent Messages
+The Teams bot scheduler (`apps/bot`) must not attempt to post community summaries to Slack groups. Add the `platform: 'teams'` filter immediately when the Slack schema migration lands — before any Slack groups are created — to prevent future cross-platform scheduling bugs.
 
-**What people do:** Try to capture emoji reactions on a message the human user typed.
-
-**Why it's wrong:** The Teams Bot Framework only delivers `messageReaction` events for messages sent by the bot itself. Reactions on user-authored messages do not trigger bot events.
-
-**Do this instead:** The bot posts the praise card. Reactions on the bot's card trigger events correctly.
-
-## Integration Points
-
-### External Services
-
-| Service | Integration Pattern | Notes |
-|---------|---------------------|-------|
-| Azure Bot Service | Incoming: POST /api/messages with JWT. Outgoing: HTTPS to serviceUrl from activity. | Bot must respond within 15 seconds or Teams retries. Long work must be deferred async. |
-| Microsoft Teams | Mediated entirely through Azure Bot Service — never contacted directly by bot code. | Proactive messages use global serviceUrl endpoint, not per-conversation. |
-| Microsoft Graph API | REST calls with app-level token for proactive install or reading member lists. | Required if bot needs to DM users who have never interacted with it. Admin-level permissions needed. |
-
-### Internal Boundaries
-
-| Boundary | Communication | Notes |
-|----------|---------------|-------|
-| Bot handlers ↔ Service layer | Direct function calls (same process) | No serialization overhead. Service layer must remain synchronous-safe for async handler context. |
-| Service layer ↔ Database | ORM queries (Prisma recommended) | All DB access goes through service layer — handlers never query DB directly. |
-| REST API routes ↔ Service layer | Direct function calls (shared package import) | Same service package imported by both bot and API. Prevents logic duplication. |
-| Web app ↔ REST API | HTTPS REST with JSON | JWT auth. Web app has no direct DB access. |
-| Scheduler ↔ Service layer | Direct function calls or internal HTTP endpoint | In-process cron calls service functions directly. External scheduler (e.g., Azure Functions Timer) calls a secured internal endpoint. |
-| Bot ↔ Web app | No direct connection | They share the database. Web app reads/writes through REST API; bot reads/writes through service layer. |
-
-## Build Order Implications
-
-Components have the following hard dependencies:
-
-```
-Database schema + migrations
-    ↓
-Service layer (BriqService, GroupService)
-    ↓
-Bot adapter + activity handler skeleton
-    ↓
-Command handlers (/give, /status, /help)
-    ↓
-Reaction handler + praise flow
-    ↓
-Notification service (proactive DMs)
-    ↓
-Scheduler (daily reset, summary post)
-    ↓
-REST API routes
-    ↓
-Web app (admin panel, stats dashboard)
-```
-
-**Rationale:** The database schema is the foundation — all other components depend on it. Service layer before handlers so handlers are always thin from the start. Bot commands before web app because the bot is the primary product surface. REST API before web app because the web app has nothing to talk to otherwise.
+---
 
 ## Sources
 
-- [Microsoft Teams Activity Handlers and Bot Logic — Microsoft Learn](https://learn.microsoft.com/en-us/microsoftteams/platform/bots/bot-concepts) (updated 2025-06-10, HIGH confidence)
-- [Send Proactive Messages — Microsoft Learn](https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/send-proactive-messages) (updated 2025-12-31, HIGH confidence)
-- [Conversation Events (Message Reactions) — Microsoft Learn](https://learn.microsoft.com/en-us/microsoftteams/platform/bots/how-to/conversations/subscribe-to-conversation-events) (updated 2026-03-17, HIGH confidence)
-- [Azure Bot Service and Microsoft Teams Architecture and Message Flow](https://moimhossain.com/2025/05/22/azure-bot-service-microsoft-teams-architecture-and-message-flow/) (2025, MEDIUM confidence)
-- [Microsoft Teams SDK Evolution 2025 — Voitanos](https://www.voitanos.io/blog/microsoft-teams-sdk-evolution-2025/) (2025, MEDIUM confidence)
-- [Bot Framework SDK Deprecation Notice](https://learn.microsoft.com/en-us/azure/bot-service/bot-builder-basics-teams) — archived Dec 31 2025
+- [Slack Bolt for JavaScript — Official Docs](https://docs.slack.dev/tools/bolt-js/) — Command handlers, ack(), installationStore interface (HIGH confidence — official Slack documentation)
+- [Authenticating with OAuth — Slack Bolt JS](https://docs.slack.dev/tools/bolt-js/concepts/authenticating-oauth/) — installationStore interface, multi-workspace token storage (HIGH confidence)
+- [reaction_added Event Reference](https://docs.slack.dev/reference/events/reaction_added/) — Event payload structure: user (reactor), item.ts, item_user (HIGH confidence — official)
+- [conversations.open Method](https://docs.slack.dev/reference/methods/conversations.open) — Stateless DM open by user ID, response format (HIGH confidence — official)
+- [Implementing Slash Commands — Slack Docs](https://api.slack.com/interactivity/slash-commands) — Payload structure: user_id, team_id, enterprise_id (HIGH confidence — official)
+- [Slack User Object](https://docs.slack.dev/reference/objects/user-object/) — Slack user ID format (U-prefixed), workspace scope (HIGH confidence — official)
+- [Microsoft Entra ID and Slack Provisioning](https://learn.microsoft.com/en-us/entra/identity/saas-apps/slack-provisioning-tutorial) — Email is the bridging attribute between Entra ID and Slack (HIGH confidence — official Microsoft)
+- Briq codebase (direct inspection) — `packages/services/`, `packages/db/prisma/schema.prisma`, `apps/bot/src/` (HIGH confidence — source of truth)
 
 ---
-*Architecture research for: Briq — Teams bot + web app appreciation platform*
-*Researched: 2026-03-31*
+
+*Architecture research for: Briq v2.0 — Slack bot integration into existing Teams + web monorepo*
+*Researched: 2026-04-02*
