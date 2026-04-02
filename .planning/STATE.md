@@ -1,9 +1,9 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: verifying
-stopped_at: Completed 05-04-PLAN.md
+milestone: v2.0
+milestone_name: Slack Integration
+status: defining-requirements
+stopped_at: null
 last_updated: "2026-04-02T07:11:15.520Z"
 last_activity: 2026-04-02
 progress:
@@ -25,8 +25,10 @@ See: .planning/PROJECT.md (updated 2026-04-02)
 
 ## Current Position
 
-Milestone v1.0 complete. Ready for `/gsd:new-milestone`.
-Last activity: 2026-04-02
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-04-02 — Milestone v2.0 started
 
 Progress: [░░░░░░░░░░] 0%
 

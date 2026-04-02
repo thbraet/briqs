@@ -4,6 +4,19 @@
 
 Briq is an appreciation platform for Microsoft Teams that lets people give each other small tokens of appreciation called briqs via slash commands (/give, /praise) and emoji reactions. A companion web application provides group administration (5-step wizard, settings, deployment) and personal statistics (balance cards, giving/receiving history). The platform redefines social status by making acts of kindness measurable and visible — without enabling comparison between individuals.
 
+## Current Milestone: v2.0 Slack Integration
+
+**Goal:** Extend Briq to Slack with full command parity so organisations using Slack get the same appreciation experience as Teams users.
+
+**Target features:**
+- Slack bot with full v1 command parity (/give, /status, /convert, /help, /praise)
+- Slack emoji reaction handling for praise
+- Slack community summary delivery and onboarding
+- Slack OAuth app installation flow
+- Cross-platform group membership (research-informed)
+- Admin web panel updates for Slack configuration
+- Fix v1.0 tech debt (system user seed, scheduler notification, displayName build error)
+
 ## Core Value
 
 Giving appreciation must be frictionless and spontaneous — if someone deserves a thank you, it should take one command and feel genuinely warm.
@@ -99,4 +112,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-02 after v1.0 milestone complete — 5 phases, 19 plans, 57 requirements shipped. Slack integration scoped for v2.0.*
+*Last updated: 2026-04-02 after v2.0 milestone started — Slack integration with full command parity + v1.0 tech debt fixes.*
