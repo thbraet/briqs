@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 5 context gathered
-last_updated: "2026-04-02T04:12:45.638Z"
+stopped_at: Phase 5 UI-SPEC approved
+last_updated: "2026-04-02T04:31:02.621Z"
 last_activity: 2026-04-02
 progress:
   total_phases: 5
@@ -138,6 +138,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-02T04:12:45.631Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-pilot-hardening/05-CONTEXT.md
+Last session: 2026-04-02T04:31:02.616Z
+Stopped at: Phase 5 UI-SPEC approved
+Resume file: .planning/phases/05-pilot-hardening/05-UI-SPEC.md
