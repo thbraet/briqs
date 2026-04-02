@@ -1,6 +1,8 @@
 import 'dotenv/config';
+import { createServer } from 'node:http';
 import { App } from '@microsoft/teams.apps';
 import type { IMessageReactionActivity } from '@microsoft/teams.api';
+import { prisma } from '@briqs/db';
 import { initScheduler } from './scheduler';
 import { handleGive, handleGroupSelection } from './commands/give';
 import { handleStatus } from './commands/status';
@@ -8,6 +10,7 @@ import { handleConvert, executeConvert } from './commands/convert';
 import { handleHelp } from './commands/help';
 import { handleInstall } from './notifications/onboarding';
 import { handlePraise, handlePraiseReaction } from './commands/praise';
+import { flushPendingMessages } from './notifications/dm';
 import { getPending, clearPending } from './state/pending-selection';
 
 // The SDK send() returns Promise<SentActivity>, but command handlers only need text-sending capability.
@@ -27,6 +30,13 @@ app.on('install.add', async ({ activity }) => {
 app.on('message', async ({ activity, send: _send }) => {
   const send = _send as unknown as SendFn;
   const text = (activity.text ?? '').trim();
+
+  // Flush any pending messages for this user before processing their command
+  const userConv = await prisma.userConversation.findUnique({ where: { userId: activity.from.id } });
+  if (userConv) {
+    const flushed = await flushPendingMessages(app, activity.from.id, userConv.conversationId);
+    if (flushed > 0) console.log(`Delivered ${flushed} pending message(s) for ${activity.from.id}`);
+  }
 
   // Check for pending multi-group selection (bare number reply) — must be BEFORE command routing
   const pending = getPending(activity.from.id);
@@ -85,6 +95,21 @@ app.on('activity', async ({ activity }) => {
 
 (async () => {
   const port = parseInt(process.env.PORT ?? '3978');
+
+  // Health check HTTP server for Railway and other deployment health checks
+  const healthPort = parseInt(process.env.HEALTH_PORT ?? String(port + 1));
+  createServer((req, res) => {
+    if (req.url === '/health' && req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ status: 'ok', uptime: process.uptime() }));
+    } else {
+      res.writeHead(404);
+      res.end();
+    }
+  }).listen(healthPort, () => {
+    console.log(`Health check on port ${healthPort}`);
+  });
+
   await initScheduler(app);
   await app.start(port);
   console.log(`Briq bot running on port ${port}`);
