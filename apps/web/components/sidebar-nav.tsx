@@ -12,6 +12,8 @@ import {
   Clock,
   LogOut,
   Menu,
+  ShieldCheck,
+  AlertCircle,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -33,6 +35,7 @@ interface User {
 interface SidebarNavProps {
   user: User;
   isAdmin: boolean;
+  pendingDmCount?: number;
 }
 
 interface NavItem {
@@ -52,6 +55,7 @@ const adminNav: NavItem[] = [
   { label: 'Members', href: '/admin/settings#members', icon: Users },
   { label: 'Channel', href: '/admin/settings#channel', icon: Hash },
   { label: 'Summary Config', href: '/admin/settings#summary', icon: Clock },
+  { label: 'Deploy to Teams', href: '/admin/deployment', icon: ShieldCheck },
 ];
 
 function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
@@ -85,7 +89,7 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
   );
 }
 
-function SidebarContent({ user, isAdmin, pathname }: SidebarNavProps & { pathname: string }) {
+function SidebarContent({ user, isAdmin, pendingDmCount, pathname }: SidebarNavProps & { pathname: string }) {
   const initials = user.name
     ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?';
@@ -170,6 +174,23 @@ function SidebarContent({ user, isAdmin, pathname }: SidebarNavProps & { pathnam
         )}
       </nav>
 
+      {/* DM delivery health indicator — only shown to admins when there are pending messages */}
+      {isAdmin && pendingDmCount !== undefined && pendingDmCount > 0 && (
+        <div className="px-2 pb-1">
+          <Link
+            href="/admin/deployment"
+            className="flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium transition-colors"
+            style={{
+              color: 'var(--color-accent)',
+              backgroundColor: 'var(--color-accent-surface)',
+            }}
+          >
+            <AlertCircle size={14} aria-hidden={true} />
+            <span>{pendingDmCount} pending</span>
+          </Link>
+        </div>
+      )}
+
       <Separator style={{ backgroundColor: 'var(--color-border)' }} />
 
       {/* Sign Out */}
@@ -198,7 +219,7 @@ function SidebarContent({ user, isAdmin, pathname }: SidebarNavProps & { pathnam
   );
 }
 
-export function SidebarNav({ user, isAdmin }: SidebarNavProps) {
+export function SidebarNav({ user, isAdmin, pendingDmCount }: SidebarNavProps) {
   const pathname = usePathname();
 
   return (
@@ -213,7 +234,7 @@ export function SidebarNav({ user, isAdmin }: SidebarNavProps) {
         }}
         aria-label="Sidebar navigation"
       >
-        <SidebarContent user={user} isAdmin={isAdmin} pathname={pathname} />
+        <SidebarContent user={user} isAdmin={isAdmin} pendingDmCount={pendingDmCount} pathname={pathname} />
       </aside>
 
       {/* Mobile hamburger + sheet drawer */}
@@ -228,7 +249,7 @@ export function SidebarNav({ user, isAdmin }: SidebarNavProps) {
           </SheetTrigger>
           <SheetContent side="left" className="p-0 w-60">
             <SheetTitle className="sr-only">Navigation</SheetTitle>
-            <SidebarContent user={user} isAdmin={isAdmin} pathname={pathname} />
+            <SidebarContent user={user} isAdmin={isAdmin} pendingDmCount={pendingDmCount} pathname={pathname} />
           </SheetContent>
         </Sheet>
       </div>

@@ -15,6 +15,7 @@ export type {
   LedgerEntry,
   EntryType,
   UserConversation,
+  PendingMessage,
   Account,
   Session,
   VerificationToken,

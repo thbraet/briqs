@@ -125,7 +125,7 @@ export default function StepCreateGroup({ onGroupCreated }: Props) {
         </Label>
         <Select
           defaultValue="Europe/Amsterdam"
-          onValueChange={(value) => setValue('timezone', value, { shouldValidate: true })}
+          onValueChange={(value) => { if (value) setValue('timezone', value, { shouldValidate: true }); }}
         >
           <SelectTrigger id="timezone" className="w-full">
             <SelectValue placeholder="Select a timezone" />

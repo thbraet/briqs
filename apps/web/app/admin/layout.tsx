@@ -2,6 +2,7 @@ import { auth } from '@/lib/auth';
 import { redirect, notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { SidebarNav } from '@/components/sidebar-nav';
+import { getPendingMessageCount } from './deployment/actions';
 
 export default async function AdminLayout({
   children,
@@ -19,6 +20,8 @@ export default async function AdminLayout({
   // D-12: Return 404 for non-admins (don't confirm admin pages exist)
   if (!adminMembership) notFound();
 
+  const pendingCount = await getPendingMessageCount();
+
   return (
     <div className="flex min-h-screen">
       <SidebarNav
@@ -29,6 +32,7 @@ export default async function AdminLayout({
           image: session.user.image,
         }}
         isAdmin={true}
+        pendingDmCount={pendingCount}
       />
       <main className="flex-1" style={{ maxWidth: '960px', margin: '0 auto' }}>
         <div style={{ padding: '32px' }}>{children}</div>
