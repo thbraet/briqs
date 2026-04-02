@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Core Bot Commands** - /give, /status, /help, /convert commands with notification architecture and onboarding (completed 2026-04-01)
 - [ ] **Phase 3: Public Appreciation** - /praise command, emoji-reaction settlement, community summary, and custom emoji
 - [x] **Phase 4: Web Application** - Admin panel and personal stats dashboard with Entra ID SSO (completed 2026-04-01)
-- [ ] **Phase 5: Pilot Hardening** - Enterprise deployment, admin consent flow, proactive messaging reliability, and load validation
+- [x] **Phase 5: Pilot Hardening** - Enterprise deployment, admin consent flow, proactive messaging reliability, and load validation (completed 2026-04-02)
 
 ## Phase Details
 
@@ -101,13 +101,13 @@ Plans:
   2. Bot responds to all commands within 5 seconds at p95 from a cold state — no Azure consumption plan cold starts causing Teams to retry and create duplicate transactions
   3. When a proactive DM fails because the bot has no conversation reference for a user, the system falls back gracefully (in-channel mention or retry) rather than silently losing the notification
   4. The economy invariant test, cross-user privacy tests, and idempotency tests all pass in the production deployment environment — not just local
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 - [x] 05-01-PLAN.md — DM queue fallback (PendingMessage schema, sendDm extension, flush-on-interaction) and bot health endpoint
 - [x] 05-02-PLAN.md — Smoke test suite (economy invariant, privacy, idempotency) and load test script (autocannon p95)
 - [x] 05-03-PLAN.md — Admin consent flow (consent URL, callback, connectivity check) and deployment page UI with DM health indicator
-- [ ] 05-04-PLAN.md — Railway and Vercel deployment configuration (Dockerfile, env docs) with human verification
+- [x] 05-04-PLAN.md — Railway and Vercel deployment configuration (Dockerfile, env docs) with human verification
 **UI hint**: yes
 
 ## Progress
@@ -121,4 +121,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Core Bot Commands | 4/4 | Complete   | 2026-04-01 |
 | 3. Public Appreciation | 3/4 | In Progress|  |
 | 4. Web Application | 4/4 | Complete   | 2026-04-01 |
-| 5. Pilot Hardening | 3/4 | In Progress|  |
+| 5. Pilot Hardening | 4/4 | Complete   | 2026-04-02 |

@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 05-03-PLAN.md
-last_updated: "2026-04-02T05:07:08.452Z"
+status: verifying
+stopped_at: Completed 05-04-PLAN.md
+last_updated: "2026-04-02T05:12:34.062Z"
 last_activity: 2026-04-02
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 19
-  completed_plans: 18
+  completed_plans: 19
   percent: 0
 ---
 
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-03-31)
 
 Phase: 05 (pilot-hardening) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-04-02
 
 Progress: [░░░░░░░░░░] 0%
@@ -69,6 +69,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 05-pilot-hardening P01 | 3 | 1 tasks | 5 files |
 | Phase 05-pilot-hardening P02 | 2 | 2 tasks | 7 files |
 | Phase 05-pilot-hardening P03 | 6 | 2 tasks | 8 files |
+| Phase 05-pilot-hardening P04 | 3 | 1 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -126,6 +127,8 @@ Recent decisions affecting current work:
 - [Phase 05-pilot-hardening]: fileParallelism: false in smoke vitest config — tests share DB; concurrent runs cause race conditions in idempotency test cleanup
 - [Phase 05-pilot-hardening]: anchor + buttonVariants() for styled links in base-ui (no asChild) — matches Phase 4 decision
 - [Phase 05-pilot-hardening]: Consent callback does not persist consentGrantedAt — schema lacks field; ?consent=success redirect suffices for pilot
+- [Phase 05-pilot-hardening]: railway.toml omits healthcheckPath — Teams SDK owns PORT and does not expose custom route registration; Railway falls back to TCP health check
+- [Phase 05-pilot-hardening]: vercel.json uses repo root as Vercel project root with Turborepo filter — simpler than apps/web root with relative path hacks
 
 ### Research Flags (action required before phase planning)
 
@@ -149,6 +152,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-02T05:07:08.449Z
-Stopped at: Completed 05-03-PLAN.md
+Last session: 2026-04-02T05:12:34.059Z
+Stopped at: Completed 05-04-PLAN.md
 Resume file: None
