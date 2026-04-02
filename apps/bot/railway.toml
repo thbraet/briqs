@@ -1,0 +1,20 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "node dist/index.js"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
+
+# Health check note:
+# The Teams SDK occupies the main PORT (3978) and does not expose custom route registration.
+# The bot's /health endpoint runs on HEALTH_PORT (default PORT+1, e.g. 3979) via a separate
+# node:http server. Railway's healthcheckPath targets the main exposed PORT, so HTTP path-based
+# health checks would conflict with the Teams SDK.
+#
+# Railway will use TCP health checking on the exposed PORT by default when healthcheckPath is
+# omitted. This correctly detects process crashes and port binding failures.
+#
+# To verify bot health independently, set BOT_HEALTH_URL in the web app to:
+#   https://<railway-domain>:3979/health
