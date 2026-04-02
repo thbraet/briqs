@@ -63,12 +63,14 @@ Exceptions: none.
 
 Source: `globals.css` body declaration (`font-size: 14px; line-height: 1.5`) and Phase 4 heading pattern (`text-xl font-semibold` from `admin/settings/page.tsx`).
 
-| Role | Size | Weight | Line Height |
-|------|------|--------|-------------|
-| Body | 14px | 400 (regular) | 1.5 |
-| Label | 14px | 500 (medium) | 1.4 |
-| Heading | 20px (text-xl) | 600 (semibold) | 1.2 |
-| Display | 28px (text-2xl) | 600 (semibold) | 1.2 |
+Exactly 2 weights used: 400 (regular) and 600 (semibold).
+
+| Role | Size | Weight | Line Height | Differentiator |
+|------|------|--------|-------------|----------------|
+| Body | 14px | 400 (regular) | 1.5 | Default prose and descriptions |
+| Label | 12px | 400 (regular) | 1.4 | Smaller size distinguishes from Body; used for input labels, badge text, caption text |
+| Heading | 20px (text-xl) | 600 (semibold) | 1.2 | Page and card headings |
+| Display | 28px (text-2xl) | 600 (semibold) | 1.2 | Not used in the deployment page — included as project-wide contract |
 
 Note: Display size is not used in the deployment page itself — included for completeness as the project-wide contract. Heading (20px semibold) is the correct size for the page title, matching `admin/settings/page.tsx` exactly.
 
