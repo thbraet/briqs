@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 5 UI-SPEC approved
-last_updated: "2026-04-02T04:31:02.621Z"
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-04-02T04:58:10.666Z"
 last_activity: 2026-04-02
 progress:
   total_phases: 5
   completed_phases: 4
-  total_plans: 15
-  completed_plans: 15
+  total_plans: 19
+  completed_plans: 16
   percent: 0
 ---
 
@@ -21,12 +21,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-31)
 
 **Core value:** Giving appreciation must be frictionless and spontaneous — if someone deserves a thank you, it should take one command and feel genuinely warm.
-**Current focus:** Phase 04 — web-application
+**Current focus:** Phase 05 — pilot-hardening
 
 ## Current Position
 
-Phase: 5
-Plan: Not started
+Phase: 05 (pilot-hardening) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
 Last activity: 2026-04-02
 
@@ -66,6 +66,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 04-web-application P01 | 12 | 2 tasks | 49 files |
 | Phase 04-web-application P02 | 4 | 2 tasks | 11 files |
 | Phase 04-web-application P04 | 3 | 1 tasks | 7 files |
+| Phase 05-pilot-hardening P01 | 3 | 1 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -115,6 +116,9 @@ Recent decisions affecting current work:
 - [Phase 04-web-application]: buildHistoryQuery extracted to lib/history.ts for unit testability — pure function, no Prisma dependency; route builds typed where clauses independently to avoid complex Prisma type casting
 - [Phase 04-web-application]: Admin layout calls notFound() not redirect() for non-admins — D-12: do not confirm admin pages exist
 - [Phase 04-web-application]: verifyAdmin() helper queries DB on each server action call — no session-level caching of role
+- [Phase 05-pilot-hardening]: flushPendingMessages stops on first failure to preserve message ordering
+- [Phase 05-pilot-hardening]: Health endpoint uses node:http createServer on HEALTH_PORT (default PORT+1) to avoid Teams SDK port conflicts
+- [Phase 05-pilot-hardening]: sendDm queues immediately on missing conversation reference — no conv ref means no delivery attempt possible
 
 ### Research Flags (action required before phase planning)
 
@@ -138,6 +142,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-02T04:31:02.616Z
-Stopped at: Phase 5 UI-SPEC approved
-Resume file: .planning/phases/05-pilot-hardening/05-UI-SPEC.md
+Last session: 2026-04-02T04:58:10.663Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: None
